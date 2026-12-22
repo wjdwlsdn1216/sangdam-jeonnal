@@ -1,0 +1,124 @@
+# 매주 월요일 아침(KST) GenRank의 새 주를 받아 사이트를 다시 만들고 GitHub Pages에 올린다.
+# 어느 단계든 실패하면 배포하지 않으므로 전 주의 사이트가 그대로 남는다.
+name: 주간 갱신과 배포
+
+on:
+  schedule:
+    - cron: "17 0 * * 1" # 월요일 00:17 UTC = 월요일 09:17 KST
+  workflow_dispatch:
+    inputs:
+      refresh:
+        description: "GenRank에서 새 주를 받는다 (끄면 저장소의 data/brands.json으로 배포만)"
+        type: boolean
+        default: true
+      refresh_ftc:
+        description: "공정위 자료도 다시 받는다 (위의 새 주 받기와 함께 켤 때만)"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    permissions:
+      contents: write # 바뀐 data/brands.json을 저장소에 남기는 데 쓴다
+    env:
+      REFRESH: ${{ github.event_name == 'schedule' || inputs.refresh }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+
+      - name: 배포 주소 계산
+        run: |
+          owner="${GITHUB_REPOSITORY_OWNER,,}"
+          repo="${GITHUB_REPOSITORY#*/}"
+          if [ "${repo,,}" = "$owner.github.io" ]; then base=""; else base="/$repo"; fi
+          echo "BASE=$base" >> "$GITHUB_ENV"
+          echo "SITE_URL=https://$owner.github.io$base" >> "$GITHUB_ENV"
+
+      - name: 테스트
+        run: python -m unittest discover -s tests
+
+      # AI 답 원문은 저장소에 없다. 캐시가 비어 있으면 fetch_genrank.py가 처음 주부터 모두 다시 받는다.
+      - name: 전에 받은 AI 답 꺼내기
+        if: env.REFRESH == 'true'
+        uses: actions/cache/restore@v6
+        with:
+          path: data/genrank/results
+          key: genrank-results-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: genrank-results-
+
+      - name: GenRank 새 주 받기
+        id: genrank
+        if: env.REFRESH == 'true'
+        env:
+          GENRANK_API_KEY: ${{ secrets.GENRANK_API_KEY }}
+        run: python scripts/fetch_genrank.py
+
+      # 한도에 걸려 일부만 받았어도 받은 만큼 남겨, 다시 실행하면 이어서 받는다.
+      - name: 받은 AI 답 보관
+        if: ${{ !cancelled() && steps.genrank.outcome != 'skipped' && hashFiles('data/genrank/results/**/*.json') != '' }}
+        uses: actions/cache/save@v6
+        with:
+          path: data/genrank/results
+          key: genrank-results-${{ github.run_id }}-${{ github.run_attempt }}
+
+      - name: 공정위 자료 다시 받기
+        if: env.REFRESH == 'true' && inputs.refresh_ftc
+        env:
+          DATA_GO_KR_KEY: ${{ secrets.DATA_GO_KR_KEY }}
+        run: python scripts/fetch_ftc.py
+
+      - name: 브랜드 자료 묶기
+        if: env.REFRESH == 'true'
+        run: python scripts/build_data.py
+
+      - name: 사이트 만들기
+        run: python scripts/build_site.py
+
+      - name: 사이트 검사
+        env:
+          GENRANK_API_KEY: ${{ secrets.GENRANK_API_KEY }}
+          DATA_GO_KR_KEY: ${{ secrets.DATA_GO_KR_KEY }}
+        run: python scripts/check_site.py --release
+
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: site
+
+      # GITHUB_TOKEN으로 올린 커밋은 다른 워크플로를 다시 부르지 않는다.
+      - name: 바뀐 자료를 저장소에 남기기
+        if: env.REFRESH == 'true'
+        run: |
+          git add data/brands.json data/genrank/runs.json data/genrank/questions.json data/genrank/rankings.json data/ftc
+          if git diff --cached --quiet; then echo "바뀐 자료 없음"; exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "주간 자료 갱신 $(TZ=Asia/Seoul date +%F)"
+          git pull --rebase
+          git push
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5

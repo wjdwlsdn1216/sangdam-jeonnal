@@ -1,0 +1,30 @@
+# 키
+.env
+.env.*
+*.key
+*.pem
+*_key.txt
+.private/
+
+# GenRank 답 원문은 저장소에 올리지 않는다(키로 다시 받는다). 묶은 결과 data/brands.json만 올린다.
+data/genrank/results/
+data/joined_preview.json
+
+# 만들어지는 것
+site/
+.cache/
+*.tmp
+
+# 도구
+__pycache__/
+*.pyc
+.venv/
+.claude/
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# 기획·전략 문서는 공개 저장소에 올리지 않는다
+docs/planning/
+docs/작품설명_초안.md
