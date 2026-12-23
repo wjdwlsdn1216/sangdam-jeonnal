@@ -4,7 +4,7 @@
 
 - 배포 주소: https://wjdwlsdn1216.github.io/sangdam-jeonnal/
 - 시연 영상(주소는 올린 뒤 바뀜): https://www.youtube.com/watch?v=NCfQxnTmUlY
-- 배포 실행 기록: [주간 갱신과 배포, 2026-12-23](https://github.com/wjdwlsdn1216/sangdam-jeonnal/actions/runs/51323968628) (저장소의 자료로 배포만 한 실행)
+- 주간 갱신 실행 기록: [주간 갱신과 배포, 2026-12-23](https://github.com/wjdwlsdn1216/sangdam-jeonnal/actions/runs/51349331005) (GenRank에서 자료를 다시 받아 만들고 배포한 실행, 그 실행이 남긴 커밋 `7068c0e`)
 - GenRank.com 개발·영상 공모전 2027 개발 트랙 출품작. AI 답 자료 출처: [GenRank.com](https://www.genrank.com)
 
 ## 휴대폰 화면
