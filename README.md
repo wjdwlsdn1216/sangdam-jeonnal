@@ -21,7 +21,7 @@
 
 - 배포 주소: https://wjdwlsdn1216.github.io/sangdam-jeonnal/
 - 배포 실행 기록: [주간 갱신과 배포, 2026-12-23](https://github.com/wjdwlsdn1216/sangdam-jeonnal/actions/runs/51323968628) (저장소의 자료로 배포만 한 실행)
-- 시연 영상: (올린 뒤 적음)
+- 시연 영상: https://www.youtube.com/watch?v=NCfQxnTmUlY (2분 21초, 다시 찍기 `python scripts/demo_video.py`)
 - GenRank.com 개발·영상 공모전 2027 개발 트랙 출품작. AI 답 자료 출처: [GenRank.com](https://www.genrank.com)
 
 ## 어디를 보면 되나
