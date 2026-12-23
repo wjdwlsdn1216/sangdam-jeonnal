@@ -250,6 +250,8 @@ def cell_value(b, key):
         out = f"{count_of(b, k) / b['stores'] * 100:.1f}" + ("%" if key.endswith("_rate") else "") if b["stores"] else None
     elif key == "rank":
         out = str(b["rank"]) if b.get("rank") else None
+    elif key == "now_ai":
+        out = str(len(b.get("latest_models", [])))
     elif key == "times":
         out = f"{b['chg'] / count_of(b, 'out'):.0f}" if count_of(b, "out") else None
     elif key.startswith("q:"):
@@ -279,6 +281,10 @@ def fact_values(data):
             "F.cost_n": money.get("cost_startup", {}).get("n"), "F.cost_same": money.get("cost_startup", {}).get("same"), "F.invest_n": money.get("cost_total_invest", {}).get("n")}
     low = {c["slug"] for c in F.get("low_close_claims", []) if "내세우" not in c["text"]}
     out["F.low_rest"] = sum(b["slug"] in low and b["chg"] > count_of(b, "out") for b in brands) - 1
+    if "latest_models" in F:
+        out["F.now_ai"] = len({m for b in brands for m in b["latest_models"]} | set(F["latest_models"]))
+    if own:
+        out["F.never"] = sum(not any(r["model"] == m for r in own.get("ask_rows", [])) for m, v in data.get("model_answers", {}).items() if v["startup"])
     loop = F.get("genrank_cited", {})
     if loop:  # 줄 하나하나에서 다시 센다
         rows, weeks = loop["rows"], [w["week"] for w in F.get("weeks", [])]
@@ -339,7 +345,7 @@ def allowed_numbers(b, data):
     money = [b["sales"], b["sales"] / 12, *(cost.get(k) for k in ("total", "join", "edu", "deposit", "etc")), sector.get("sales"), sector.get("cost")]
     last = (b.get("by_week") or [{}])[-1]
     share = {f"{v}편" for v in [b.get("startup"), b.get("mentions"), F["startup_answers"], last.get("startup"), *b["q"].values(), *(q.get("answers") for q in data["questions"]),
-                               *(w["answers"] for w in F.get("weeks", []) if w["week"] == last.get("week")), *(t["count"] for t in F.get("terms", []) if t["label"] == "차액가맹금·필수품목")]}
+                               *(w["answers"] for w in F.get("weeks", []) if w["week"] == last.get("week")), *(t["count"] for t in F.get("terms", []) if t["label"] == "차액가맹금·필수품목"), *F.get("topics", {}).values()]}
     share |= {f"{v * 100:.1f}%" for v in [sector.get("out"), sector.get("chg"), *([count_of(b, k) / n for k in COUNTS] if n else [])] if v is not None} | {"".join(x) for x in SHARE.findall(notes)}
     return count, {re.sub(r"\s+", "", x) for x in [won(v) for v in money if v] + MONEY.findall(notes)}, share
 
@@ -355,7 +361,7 @@ def check_values(rep, pages, files, data):
     F = data["facts"]
     own = F.get("owner_advice", {})
     shared = own.get("ask_rows", []) + own.get("list_rows", []) + [x for v in F.get("before_contract", {}).values() for x in v]
-    rows = {b["slug"]: b.get("said", []) + [c for c in F.get("low_close_claims", []) if c["slug"] == b["slug"]] for b in brands}
+    rows = {b["slug"]: b.get("said", []) + list(b.get("topics", {}).values()) + [c for c in F.get("low_close_claims", []) if c["slug"] == b["slug"]] for b in brands}
     every = {(x["text"], x["model"], x["week"]) for v in [shared, *rows.values()] for x in v}
 
     # 칸마다
@@ -422,6 +428,15 @@ def check_values(rep, pages, files, data):
     bad += [f"{f}: 칸 줄 설명 없음" for f in ("index.html", "found/index.html") if own and f in pages and not any(g == f for g, _ in labels)]
     rep.add("읽어 주는 설명(aria-label)의 편수가 자료와 같음", len(labels), bad)
 
+    # AI마다 주별 칸 그림
+    if "found/index.html" in pages and own.get("grid"):
+        raw = (SITE / "found/index.html").read_text(encoding="utf-8")
+        got = Counter(re.findall(r'<td class="(ask|list|none|off)">', raw))
+        both = {(r["model"], r["week"]) for r in own["list_rows"]} & {(r["model"], r["week"]) for r in own["ask_rows"]}
+        want = {"ask": len(own["ask_rows"]) - len(both), "list": len(own["list_rows"])}
+        want["none"] = F["startup_answers"] - want["ask"] - want["list"]
+        rep.add("AI마다 주별 칸의 수가 답의 수와 같음", sum(got.values()), [f"{k} {got[k]}칸(자료는 {v})" for k, v in want.items() if got[k] != v])
+
     # 인용문
     total, bad = 0, []
     for f, p in pages.items():
@@ -447,8 +462,12 @@ def check_values(rep, pages, files, data):
         said = d.get("said")
         if said and not any(said["text"] == x["text"] and x["model"] in said["from"] and x["week"] in said["from"] for x in pool):
             bad.append(f"{f}: AI 문장이 자료와 다름")
-        bad += [f"{f}: 질문의 AI 문장이 자료와 다름" for q in d.get("q", []) if q.get("said") and q["said"] not in {x["text"] for x in pool}]
-        text = " ".join([d.get("facts", ""), d.get("request", "")] + [str(q.get(k, "")) for q in d.get("q", []) for k in ("ask", "why", "fact", "back", "none")])
+        bad += [f"{f}: 질문의 AI 문장이 자료와 다름" for q in d.get("q", []) if q.get("ai") and (q["ai"]["text"], q["ai"]["model"], q["ai"]["week"]) not in {(x["text"], x["model"], x["week"]) for x in pool}]
+        bad += [f"{f}: AI 줄이 빈 질문" for q in d.get("q", []) if "opts" in q and not q.get("ai") and not q.get("ai_note")]
+        if "now" in d:
+            want = [f"{len(F['latest_models'])}종"] + ([f"{len(b['latest_models'])}종"] if b["latest_models"] else []) + [f"순위 {b['rank'] or data['ranking']['listed']}위"]
+            bad += [f"{f}: 이번 주 AI 줄에 {w} 없음" for w in want if w not in d["now"]]
+        text = " ".join([d.get("facts", ""), d.get("request", "")] + [str(q.get(k, "")) for q in d.get("q", []) for k in ("ask", "why", "fact", "back", "none", "ai_note")])
         bad += [f"{f}: 자료에 없는 {x}" for x in stray_numbers(text, ok)]
         if "facts" in d and b["stores"]:
             line = re.sub(r"\s+", "", d["facts"])
@@ -652,6 +671,8 @@ def run(site_url="", base="", release=False):
             bad_emoji.append(f)
     rep.add("금지어 없음", n + len(scripts), bad_word)
     rep.add("이모지 없음", n + len(scripts), bad_emoji)
+    css = (SITE / "assets/style.css").read_text(encoding="utf-8")
+    rep.add("그라데이션·둥근 모서리·유리 상자·왼쪽 색 띠·바깥 글꼴 없음", 1, [m.group() for m in re.finditer(r"gradient\(|backdrop-filter|border-radius:\s*[1-9.]|border-left:|@import|@font-face|url\(\s*[\"']?(?:https?:)?//", css)])
 
     # ── 실명 브랜드와 개인정보를 다루는 규칙
     phone = re.compile(r"(?<![\d.,])(?:0(?:10|2|[3-6]\d|70|50\d)[-. )]*\d{3,4}[-. ]?\d{4}|1[5-9]\d\d-\d{4}|1[568](?:00|22|33|44|55|66|77|88|99)\d{4})(?!\d)")  # 줄표가 없어도 잡는다

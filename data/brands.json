@@ -3916,8 +3916,154 @@
      "answers": 9,
      "ask": 1
     }
+   ],
+   "grid": [
+    {
+     "model": "Claude Haiku 5.5",
+     "weeks": [
+      "ask",
+      "ask",
+      "none",
+      "none",
+      "none",
+      "none",
+      "none",
+      "none",
+      "ask"
+     ]
+    },
+    {
+     "model": "GPT-6 Luna",
+     "weeks": [
+      "ask",
+      "ask",
+      "ask",
+      "ask",
+      "ask",
+      "ask",
+      "none",
+      "ask",
+      "list"
+     ]
+    },
+    {
+     "model": "Gemini 3.5 Flash-Lite",
+     "weeks": [
+      "",
+      "",
+      "",
+      "none",
+      "ask",
+      "none",
+      "ask",
+      "ask",
+      "ask"
+     ]
+    },
+    {
+     "model": "Gemini 3.6 Flash",
+     "weeks": [
+      "ask",
+      "none",
+      "ask",
+      "",
+      "",
+      "",
+      "",
+      "",
+      ""
+     ]
+    },
+    {
+     "model": "Google AI Mode",
+     "weeks": [
+      "none",
+      "none",
+      "none",
+      "none",
+      "none",
+      "none",
+      "",
+      "",
+      ""
+     ]
+    },
+    {
+     "model": "Google AI Overviews",
+     "weeks": [
+      "ask",
+      "none",
+      "none",
+      "none",
+      "none",
+      "none",
+      "none",
+      "none",
+      "none"
+     ]
+    },
+    {
+     "model": "Microsoft Copilot",
+     "weeks": [
+      "none",
+      "none",
+      "none",
+      "none",
+      "none",
+      "none",
+      "",
+      "",
+      ""
+     ]
+    },
+    {
+     "model": "Naver AI Briefing",
+     "weeks": [
+      "none",
+      "none",
+      "none",
+      "none",
+      "none",
+      "none",
+      "none",
+      "none",
+      "none"
+     ]
+    },
+    {
+     "model": "Naver AI Tab",
+     "weeks": [
+      "none",
+      "none",
+      "ask",
+      "none",
+      "none",
+      "none",
+      "none",
+      "none",
+      "none"
+     ]
+    }
    ]
   },
+  "topics": {
+   "own": 45,
+   "quit": 51,
+   "sales": 59,
+   "cost": 62,
+   "near": 52,
+   "supply": 44,
+   "refee": 37,
+   "help": 35
+  },
+  "latest_models": [
+   "Claude Haiku 5.5",
+   "GPT-6 Luna",
+   "Gemini 3.5 Flash-Lite",
+   "Google AI Overviews",
+   "Naver AI Briefing",
+   "Naver AI Tab"
+  ],
   "genrank_cited": {
    "answers": 522,
    "cited": 20,
@@ -4599,6 +4745,51 @@
      "score": 10
     }
    ],
+   "topics": {
+    "own": {
+     "q": "restaurant-brands-best-general-7",
+     "model": "Google AI Overviews",
+     "week": "2026-12-13",
+     "text": "저가 카페 · 메가MGC커피, 컴포즈커피 · 높은 브랜드 인지도, 낮은 폐점률 · 출점 제한 확인 필수, 박리다매 노동 강도"
+    },
+    "sales": {
+     "q": "restaurant-brands-best-general-7",
+     "model": "Google AI Overviews",
+     "week": "2026-11-01",
+     "text": "메가MGC커피, 컴포즈커피: 압도적인 매출 안정성과 브랜드 인지도를 가졌으나, 주요 상권은 이미 과포화 상태이므로 양도양수 창업을 우선 고려해야 합니다."
+    },
+    "cost": {
+     "q": "restaurant-brands-best-general-7",
+     "model": "Google AI Overviews",
+     "week": "2026-11-22",
+     "text": "소자본 및 1인·소규모 운영 (카페·디저트). 메가MGC커피 나 컴포즈커피 는 압도적인 매장 수와 낮은 폐점률, 원가 경쟁력을 갖추고 있어 초기 정착이 수월합니다."
+    },
+    "supply": {
+     "q": "restaurant-brands-best-general-7",
+     "model": "Gemini 3.5 Flash-Lite",
+     "week": "2026-12-20",
+     "text": "저가 커피 브랜드: ‘메가MGC커피’, ‘컴포즈커피’ 등은 탄탄한 인지도와 대량 구매 시스템을 바탕으로 꾸준한 신규 출점이 이뤄지고 있습니다."
+    },
+    "near": {
+     "q": "restaurant-brands-best-general-7",
+     "model": "Google AI Overviews",
+     "week": "2026-11-15",
+     "text": "메가MGC커피·빽다방. 가성비 음료 시장을 주도하며 신규 출점과 브랜드 인지도가 탄탄한 대표 카페 프랜차이즈입니다."
+    },
+    "quit": {
+     "q": "restaurant-brands-best-general-7",
+     "model": "Google AI Overviews",
+     "week": "2026-12-13",
+     "text": "메가MGC커피 / 컴포즈커피: 압도적인 매장 수와 낮은 폐점률(1%대)을 기록하는 저가 커피 양대 산맥입니다."
+    }
+   },
+   "latest_models": [
+    "Claude Haiku 5.5",
+    "GPT-6 Luna",
+    "Gemini 3.5 Flash-Lite",
+    "Google AI Overviews",
+    "Naver AI Briefing"
+   ],
    "aliases": [],
    "match": "alias",
    "flags": [
@@ -4895,6 +5086,49 @@
      "score": 10
     }
    ],
+   "topics": {
+    "own": {
+     "q": "restaurant-brands-best-general-7",
+     "model": "Google AI Overviews",
+     "week": "2026-12-13",
+     "text": "메가MGC커피 / 컴포즈커피: 압도적인 매장 수와 낮은 폐점률(1%대)을 기록하는 저가 커피 양대 산맥입니다."
+    },
+    "sales": {
+     "q": "restaurant-brands-best-general-7",
+     "model": "Google AI Overviews",
+     "week": "2026-11-01",
+     "text": "메가MGC커피, 컴포즈커피: 압도적인 매출 안정성과 브랜드 인지도를 가졌으나, 주요 상권은 이미 과포화 상태이므로 양도양수 창업을 우선 고려해야 합니다."
+    },
+    "cost": {
+     "q": "restaurant-brands-best-general-7",
+     "model": "Google AI Overviews",
+     "week": "2026-11-22",
+     "text": "소자본 및 1인·소규모 운영 (카페·디저트). 메가MGC커피 나 컴포즈커피 는 압도적인 매장 수와 낮은 폐점률, 원가 경쟁력을 갖추고 있어 초기 정착이 수월합니다."
+    },
+    "supply": {
+     "q": "restaurant-brands-best-general-7",
+     "model": "Google AI Overviews",
+     "week": "2026-11-29",
+     "text": "가성비 커피·음료. 메가MGC커피, 컴포즈커피, 빽다방 등 대형 저가 커피 브랜드는 높은 브랜드 인지도와 안정적인 물류 시스템을 갖추고 있어 초보 창업자의 선호도가 높습니다."
+    },
+    "near": {
+     "q": "restaurant-brands-best-general-7",
+     "model": "Gemini 3.5 Flash-Lite",
+     "week": "2026-12-20",
+     "text": "저가 커피 브랜드: ‘메가MGC커피’, ‘컴포즈커피’ 등은 탄탄한 인지도와 대량 구매 시스템을 바탕으로 꾸준한 신규 출점이 이뤄지고 있습니다."
+    },
+    "quit": {
+     "q": "restaurant-brands-best-general-7",
+     "model": "Google AI Overviews",
+     "week": "2026-12-13",
+     "text": "저가 카페 · 메가MGC커피, 컴포즈커피 · 높은 브랜드 인지도, 낮은 폐점률 · 출점 제한 확인 필수, 박리다매 노동 강도"
+    }
+   },
+   "latest_models": [
+    "Claude Haiku 5.5",
+    "Gemini 3.5 Flash-Lite",
+    "Google AI Overviews"
+   ],
    "aliases": [],
    "match": "exact",
    "flags": [],
@@ -5169,6 +5403,40 @@
      "text": "맘스터치, 동대문엽기떡볶이: 2025년 기준 평균매출 성장률과 가맹점 수 증가율이 함께 높게 집계된 브랜드입니다.",
      "score": 4
     }
+   ],
+   "topics": {
+    "sales": {
+     "q": "restaurant-brands-best-general-7",
+     "model": "Claude Haiku 5.5",
+     "week": "2026-11-22",
+     "text": "맘스터치, 동대문엽기떡볶이: 2025년 기준 평균매출 성장률과 가맹점 수 증가율이 함께 높게 집계된 브랜드입니다."
+    },
+    "cost": {
+     "q": "restaurant-brands-best-general-7",
+     "model": "Claude Haiku 5.5",
+     "week": "2026-11-15",
+     "text": "맘스터치도 같은 자료에서 창업비용 1억 896만 원, 가맹점 1,444개로 확인되어, 패스트푸드 쪽에서 비교 대상으로 볼 만합니다."
+    },
+    "near": {
+     "q": "restaurant-brands-best-general-7",
+     "model": "GPT-6 Luna",
+     "week": "2026-12-06",
+     "text": "첫 창업이라면 저는 우선 테이크아웃형 커피 브랜드와 맘스터치를 놓고, 후보 점포 주변의 경쟁도와 실제 임대료를 비교하겠습니다."
+    },
+    "help": {
+     "q": "restaurant-brands-best-general-7",
+     "model": "Microsoft Copilot",
+     "week": "2026-11-15",
+     "text": "초보 창업자 → 운영 지원 강한 한솥·맘스터치"
+    }
+   },
+   "latest_models": [
+    "Claude Haiku 5.5",
+    "GPT-6 Luna",
+    "Gemini 3.5 Flash-Lite",
+    "Google AI Overviews",
+    "Naver AI Briefing",
+    "Naver AI Tab"
    ],
    "aliases": [],
    "match": "exact",
@@ -5479,6 +5747,25 @@
      "score": 6
     }
    ],
+   "topics": {
+    "supply": {
+     "q": "restaurant-brands-best-general-7",
+     "model": "Claude Haiku 5.5",
+     "week": "2026-12-20",
+     "text": "한식 도시락·분식 계열 (안정성 중시): 한솥도시락은 본사가 반조리 형태로 식자재를 공급하고 점포는 간단한 조리와 포장 중심으로 운영하는 구조라 초보 창업자에게 유리하다는 평가가 있습니다."
+    },
+    "near": {
+     "q": "restaurant-brands-best-general-7",
+     "model": "Google AI Overviews",
+     "week": "2026-11-22",
+     "text": "포장·배달 · 가마치통닭, 한솥도시락 · 소형 평수 출점 가능, 고정비 절감 · 배달 플랫폼 수수료 및 광고비 부담"
+    }
+   },
+   "latest_models": [
+    "Claude Haiku 5.5",
+    "GPT-6 Luna",
+    "Naver AI Briefing"
+   ],
    "aliases": [],
    "match": "alias",
    "flags": [],
@@ -5735,6 +6022,30 @@
      "score": 6
     }
    ],
+   "topics": {
+    "own": {
+     "q": "restaurant-brands-best-general-7",
+     "model": "Google AI Overviews",
+     "week": "2026-11-22",
+     "text": "한식·면류 · 153구포국수, 본죽&비빔밥 · 전 연령층 수요 확보, 폐점률 낮음 · 식재료 손질 등 주방 노동 강도가 있음"
+    },
+    "sales": {
+     "q": "restaurant-brands-best-general-7",
+     "model": "Google AI Overviews",
+     "week": "2026-11-22",
+     "text": "안정적인 식사 수요 및 검증된 수익성 (국수·한식). 공정위 데이터 기반 우수 프랜차이즈로 꼽히는 153구포국수 나 본죽&비빔밥 은 유행을 타지 않고 계절 영향이 적어 꾸준한 매출을 기대할 수 있습니다."
+    },
+    "cost": {
+     "q": "restaurant-brands-best-general-7",
+     "model": "Google AI Mode",
+     "week": "2026-11-29",
+     "text": "153구포국수 · 국수·분식 / 소자본 · 비교적 낮은 초기 창업 비용과 빠른 회전율 · 간편한 조리 시스템으로 인건비 부담 완화"
+    }
+   },
+   "latest_models": [
+    "Claude Haiku 5.5",
+    "Google AI Overviews"
+   ],
    "aliases": [],
    "match": "exact",
    "flags": [],
@@ -5982,6 +6293,29 @@
      "text": "순대고집 / 신얼큰이 뼈해장국: 최근 가맹 시장 및 인기 순위에서 최상위권을 유지 중인 한식 국밥 브랜드로, 유행을 타지 않고 안정적인 일일 매출을 뽑아내기 좋습니다.",
      "score": 5
     }
+   ],
+   "topics": {
+    "sales": {
+     "q": "restaurant-brands-best-general-7",
+     "model": "Google AI Overviews",
+     "week": "2026-11-08",
+     "text": "순대고집 / 신얼큰이 뼈해장국: 최근 가맹 시장 및 인기 순위에서 최상위권을 유지 중인 한식 국밥 브랜드로, 유행을 타지 않고 안정적인 일일 매출을 뽑아내기 좋습니다."
+    },
+    "cost": {
+     "q": "restaurant-brands-best-general-7",
+     "model": "Naver AI Tab",
+     "week": "2026-10-25",
+     "text": "순대고집은 2026년 10월 둘째 주 인기 순위 1위이며, 월남면반은 소형 매장과 간편 조리 운영에, 미태리는 평균 3분 조리와 홀·포장·배달 병행에 강점이 있지만, 실제 창업비와 수익성은 정보공개서와 상권·임대료·인건비를 기준으로 비교해야 합니다."
+    },
+    "near": {
+     "q": "restaurant-brands-best-general-7",
+     "model": "Google AI Mode",
+     "week": "2026-11-01",
+     "text": "추천 브랜드 예시: 본죽&비빔밥, 가맹점 수가 탄탄하고 배달과 홀 동시 공략이 가능한 국밥/순대 브랜드(예: 순대고집, 방가삼대 등)."
+    }
+   },
+   "latest_models": [
+    "Naver AI Tab"
    ],
    "aliases": [],
    "match": "exact",
@@ -6247,6 +6581,17 @@
      "score": 7
     }
    ],
+   "topics": {
+    "sales": {
+     "q": "restaurant-brands-best-general-7",
+     "model": "Google AI Overviews",
+     "week": "2026-11-22",
+     "text": "중대형 외식 · 샤브20, 일품대패 · 높은 객단가와 매출 규모 확보 가능 · 초기 인테리어 및 보증금 투자비가 큼"
+    }
+   },
+   "latest_models": [
+    "Google AI Overviews"
+   ],
    "aliases": [],
    "match": "exact",
    "flags": [
@@ -6506,6 +6851,27 @@
      "text": "동대문엽기떡볶이 — 평균매출 성장률 6.5%, 가맹점 증가율 5.0% 1",
      "score": 3
     }
+   ],
+   "topics": {
+    "sales": {
+     "q": "restaurant-brands-best-general-7",
+     "model": "Claude Haiku 5.5",
+     "week": "2026-11-22",
+     "text": "맘스터치, 동대문엽기떡볶이: 2025년 기준 평균매출 성장률과 가맹점 수 증가율이 함께 높게 집계된 브랜드입니다."
+    },
+    "near": {
+     "q": "restaurant-brands-best-general-4",
+     "model": "Naver AI Tab",
+     "week": "2026-11-08",
+     "text": "매장 수 1위 신전떡볶이와 매운맛의 대명사 동대문엽기떡볶이"
+    }
+   },
+   "latest_models": [
+    "Claude Haiku 5.5",
+    "GPT-6 Luna",
+    "Gemini 3.5 Flash-Lite",
+    "Google AI Overviews",
+    "Naver AI Briefing"
    ],
    "aliases": [],
    "match": "alias",
@@ -6801,6 +7167,45 @@
      "score": 1
     }
    ],
+   "topics": {
+    "own": {
+     "q": "restaurant-brands-best-general",
+     "model": "Naver AI Tab",
+     "week": "2026-10-25",
+     "text": "60계·교촌치킨·굽네치킨은 상위 세 브랜드 가운데 가맹점 수도 600개 이상이지만, 폐업률은 각각 1.6퍼센트·2퍼센트·2.8퍼센트로 낮아 상대적으로 안정적인 흐름을 보였어요."
+    },
+    "sales": {
+     "q": "restaurant-brands-best-general-7",
+     "model": "Microsoft Copilot",
+     "week": "2026-11-15",
+     "text": "굽네치킨 — 평균매출 성장률 8.7%, 총매출 성장률 11.6% 1"
+    },
+    "cost": {
+     "q": "restaurant-brands-best-general-7",
+     "model": "Claude Haiku 5.5",
+     "week": "2026-11-22",
+     "text": "굽네치킨: 가맹점 1,154개로 집계되었고, 총 투자비용은 약 1억 1,352만원으로 나타났습니다."
+    },
+    "near": {
+     "q": "restaurant-brands-best-general",
+     "model": "Google AI Mode",
+     "week": "2026-10-25",
+     "text": "굽네치킨 : 오븐에 구운 치킨의 대표 주자로, 전국 1,100개가 넘는 가맹점을 보유하며 안정적인 매출과 높은 브랜드 평판을 유지하고 있습니다."
+    },
+    "quit": {
+     "q": "restaurant-brands-best-general",
+     "model": "Naver AI Briefing",
+     "week": "2026-12-20",
+     "text": "폐점률이 낮은 순으로 평가했을 때, 60계치킨이 1위를 기록했으며, 교촌치킨, 굽네치킨 등이 뒤따르고 있습니다."
+    }
+   },
+   "latest_models": [
+    "Claude Haiku 5.5",
+    "GPT-6 Luna",
+    "Gemini 3.5 Flash-Lite",
+    "Google AI Overviews",
+    "Naver AI Briefing"
+   ],
    "aliases": [],
    "match": "exact",
    "flags": [],
@@ -7095,6 +7500,25 @@
      "score": 7
     }
    ],
+   "topics": {
+    "cost": {
+     "q": "restaurant-brands-best-general-7",
+     "model": "Google AI Overviews",
+     "week": "2026-11-08",
+     "text": "가마치통닭: 가성비 치킨의 대표 주자로, 프랜차이즈 인기 순위 상위권을 지속해서 지키며 소자본 창업자들에게 꾸준히 선택받고 있습니다."
+    },
+    "near": {
+     "q": "restaurant-brands-best-general-7",
+     "model": "Google AI Overviews",
+     "week": "2026-11-22",
+     "text": "포장·배달 · 가마치통닭, 한솥도시락 · 소형 평수 출점 가능, 고정비 절감 · 배달 플랫폼 수수료 및 광고비 부담"
+    }
+   },
+   "latest_models": [
+    "GPT-6 Luna",
+    "Gemini 3.5 Flash-Lite",
+    "Google AI Overviews"
+   ],
    "aliases": [],
    "match": "exact",
    "flags": [
@@ -7358,6 +7782,33 @@
      "score": 1
     }
    ],
+   "topics": {
+    "sales": {
+     "q": "restaurant-brands-best-general-7",
+     "model": "Naver AI Tab",
+     "week": "2026-11-08",
+     "text": "저가 커피 · 빽다방 · 가맹점 1,820개, 연평균 매출 2.95억원 · 중간 규모 투자와 운영"
+    },
+    "cost": {
+     "q": "restaurant-brands-best-general-7",
+     "model": "Naver AI Tab",
+     "week": "2026-11-08",
+     "text": "빽다방은 공시 창업비용이 7,307만원으로 세 후보 중 가장 낮습니다."
+    },
+    "supply": {
+     "q": "restaurant-brands-best-general-7",
+     "model": "Google AI Overviews",
+     "week": "2026-11-29",
+     "text": "가성비 커피·음료. 메가MGC커피, 컴포즈커피, 빽다방 등 대형 저가 커피 브랜드는 높은 브랜드 인지도와 안정적인 물류 시스템을 갖추고 있어 초보 창업자의 선호도가 높습니다."
+    },
+    "near": {
+     "q": "restaurant-brands-best-general-7",
+     "model": "Google AI Overviews",
+     "week": "2026-11-15",
+     "text": "메가MGC커피·빽다방. 가성비 음료 시장을 주도하며 신규 출점과 브랜드 인지도가 탄탄한 대표 카페 프랜차이즈입니다."
+    }
+   },
+   "latest_models": [],
    "aliases": [],
    "match": "exact",
    "flags": [],
@@ -7619,6 +8070,15 @@
      "score": 1
     }
    ],
+   "topics": {
+    "sales": {
+     "q": "restaurant-brands-best-general-7",
+     "model": "Google AI Mode",
+     "week": "2026-11-15",
+     "text": "옥된장 (공정위 데이터 기반 '가맹하고 싶은 프랜차이즈' 상위권): 된장전골과 수육 등 깔끔한 한식 안주 겸용 메뉴로 낮엔 밥집, 밤엔 술집 형태의 듀얼 매출 구조."
+    }
+   },
+   "latest_models": [],
    "aliases": [],
    "match": "exact",
    "flags": [
@@ -7884,6 +8344,36 @@
      "score": 8
     }
    ],
+   "topics": {
+    "own": {
+     "q": "restaurant-brands-best-general-7",
+     "model": "Google AI Overviews",
+     "week": "2026-11-22",
+     "text": "한식·면류 · 153구포국수, 본죽&비빔밥 · 전 연령층 수요 확보, 폐점률 낮음 · 식재료 손질 등 주방 노동 강도가 있음"
+    },
+    "sales": {
+     "q": "restaurant-brands-best-general-7",
+     "model": "Google AI Overviews",
+     "week": "2026-11-22",
+     "text": "안정적인 식사 수요 및 검증된 수익성 (국수·한식). 공정위 데이터 기반 우수 프랜차이즈로 꼽히는 153구포국수 나 본죽&비빔밥 은 유행을 타지 않고 계절 영향이 적어 꾸준한 매출을 기대할 수 있습니다."
+    },
+    "cost": {
+     "q": "restaurant-brands-best-general-7",
+     "model": "Claude Haiku 5.5",
+     "week": "2026-11-22",
+     "text": "본죽&비빔밥: 가맹점 1,151개, 월평균 매출 2,732만원, 총 투자비용 1억 4,340만원으로 집계되었습니다."
+    },
+    "near": {
+     "q": "restaurant-brands-best-general-7",
+     "model": "GPT-6 Luna",
+     "week": "2026-10-25",
+     "text": "본죽&비빔밥·한솥 · 한식·간편식 수요를 노리고 직접 운영할 때 · 본죽&비빔밥은 2024년 말 가맹점 1,150곳, 한솥은 811곳이었습니다."
+    }
+   },
+   "latest_models": [
+    "GPT-6 Luna",
+    "Google AI Overviews"
+   ],
    "aliases": [],
    "match": "exact",
    "flags": [],
@@ -8132,6 +8622,8 @@
      "score": -5
     }
    ],
+   "topics": {},
+   "latest_models": [],
    "aliases": [],
    "match": "exact",
    "flags": [],
@@ -8384,6 +8876,15 @@
      "score": -4
     }
    ],
+   "topics": {
+    "sales": {
+     "q": "restaurant-brands-best-general-7",
+     "model": "Google AI Overviews",
+     "week": "2026-11-15",
+     "text": "짬뽕관·보배반점. 중식 프랜차이즈는 객단가가 높고 배달 주문 비중이 커 안정적인 매출 구조를 기대할 수 있습니다."
+    }
+   },
+   "latest_models": [],
    "aliases": [],
    "match": "exact",
    "flags": [],
@@ -8632,6 +9133,46 @@
      "text": "교촌치킨·BHC · 배달·포장 운영과 조리 업무를 감당할 수 있을 때 · 2024년 치킨 업종 평균 매출은 연 3억2,800만 원이었습니다.",
      "score": 2
     }
+   ],
+   "topics": {
+    "own": {
+     "q": "restaurant-brands-best-general",
+     "model": "Naver AI Tab",
+     "week": "2026-10-25",
+     "text": "60계·교촌치킨·굽네치킨은 상위 세 브랜드 가운데 가맹점 수도 600개 이상이지만, 폐업률은 각각 1.6퍼센트·2퍼센트·2.8퍼센트로 낮아 상대적으로 안정적인 흐름을 보였어요."
+    },
+    "sales": {
+     "q": "restaurant-brands-best-general-7",
+     "model": "Claude Haiku 5.5",
+     "week": "2026-12-13",
+     "text": "치킨: 교촌치킨은 매출 안정성과 브랜드 충성도가 높아 창업자의 입장에서 리스크가 낮은 편으로 평가됩니다."
+    },
+    "cost": {
+     "q": "restaurant-brands-best-general-7",
+     "model": "Claude Haiku 5.5",
+     "week": "2026-11-15",
+     "text": "2025년 공개 자료에서 교촌치킨은 가맹점 1,361개, 연 평균매출 7억 2,726만 원, 창업비용 1억 3,049만 원으로 나타났습니다."
+    },
+    "near": {
+     "q": "restaurant-brands-best-general",
+     "model": "Google AI Overviews",
+     "week": "2026-12-20",
+     "text": "교촌치킨 — 매장 수는 상대적으로 적지만 점포당 평균 매출이 높은 편으로 자주 언급됩니다."
+    },
+    "quit": {
+     "q": "restaurant-brands-best-general",
+     "model": "Google AI Mode",
+     "week": "2026-11-08",
+     "text": "교촌치킨 (월평균 약 6,061만 원 / 낮은 폐업률 2.02%대 기록)"
+    }
+   },
+   "latest_models": [
+    "Claude Haiku 5.5",
+    "GPT-6 Luna",
+    "Gemini 3.5 Flash-Lite",
+    "Google AI Overviews",
+    "Naver AI Briefing",
+    "Naver AI Tab"
    ],
    "aliases": [],
    "match": "exact",
@@ -8924,6 +9465,34 @@
      "text": "bhc (약 5,000억~5,300억 원): '뿌링클', '맛초킹' 등의 인기 메뉴와 적극적인 마케팅으로 매출 1위를 다투고 있습니다.",
      "score": 10
     }
+   ],
+   "topics": {
+    "sales": {
+     "q": "restaurant-brands-best-general-7",
+     "model": "Claude Haiku 5.5",
+     "week": "2026-11-08",
+     "text": "bhc: 월평균 매출이 약 5,308만 원으로 높고, 총 투자비용은 약 1억 3,623만 원입니다(jumpo.shop 2026 외식 순위)."
+    },
+    "supply": {
+     "q": "restaurant-brands-best-general",
+     "model": "Gemini 3.5 Flash-Lite",
+     "week": "2026-11-15",
+     "text": "빅3(bhc·BBQ·교촌) 본사의 전체 매출 규모는 꾸준히 성장하고 있으나, 워낙 경쟁이 치열하고 배달 수수료 및 식자재 비용 부담이 커지면서 최근 전체 치킨 가맹점 수 자체는 소폭 정체 또는 감소하는 추세를 보이기도 합니다."
+    },
+    "near": {
+     "q": "restaurant-brands-best-general",
+     "model": "Gemini 3.5 Flash-Lite",
+     "week": "2026-11-29",
+     "text": "규모(매장 수) 1위는 꾸준히 매장 확장을 해온 BBQ가 우세한 편이며, 매출액 1위는 bhc가 대표적입니다."
+    }
+   },
+   "latest_models": [
+    "Claude Haiku 5.5",
+    "GPT-6 Luna",
+    "Gemini 3.5 Flash-Lite",
+    "Google AI Overviews",
+    "Naver AI Briefing",
+    "Naver AI Tab"
    ],
    "aliases": [],
    "match": "alias",
@@ -9241,6 +9810,35 @@
      "score": 4
     }
    ],
+   "topics": {
+    "own": {
+     "q": "restaurant-brands-best-general-7",
+     "model": "Naver AI Tab",
+     "week": "2026-12-06",
+     "text": "소자본·저폐점률 추천 브랜드: 소담촌과 라쿵푸마라탕"
+    },
+    "sales": {
+     "q": "restaurant-brands-best-general-7",
+     "model": "Naver AI Tab",
+     "week": "2026-12-06",
+     "text": "소담촌과 같은 비교 범위에 있지만, 연평균 매출은 소담촌보다 낮아 초기 비용 대비 수익성을 따질 때는 개별 매장의 예상 매출과 고정비를 함께 보는 편이 좋아요."
+    },
+    "cost": {
+     "q": "restaurant-brands-best-general-7",
+     "model": "Naver AI Tab",
+     "week": "2026-11-29",
+     "text": "소담촌보다 예상 창업비용이 높고 매출 규모는 작아, 초기 투자 대비 회수 기간을 더 보수적으로 살펴보는 편이 좋아요."
+    },
+    "quit": {
+     "q": "restaurant-brands-best-general-7",
+     "model": "Naver AI Tab",
+     "week": "2026-11-15",
+     "text": "소담촌 · 폐점률 0.0%, 소자본 후보 · 본사 공개 창업비용 5,306만 원 · 평균값 기준, 개별 매장 차이 가능"
+    }
+   },
+   "latest_models": [
+    "Naver AI Tab"
+   ],
    "aliases": [],
    "match": "exact",
    "flags": [],
@@ -9476,6 +10074,17 @@
      "text": "동대문엽기떡볶이 / 얌샘김밥",
      "score": -3
     }
+   ],
+   "topics": {
+    "sales": {
+     "q": "restaurant-brands-best-general-7",
+     "model": "Gemini 3.5 Flash-Lite",
+     "week": "2026-12-20",
+     "text": "프리미엄 김밥·분식: ‘얌샘김밥’ 등 해외에서도 K-푸드로 각광받는 브랜드들은 단순 분식을 넘어 식사 대용식으로 자리 잡아 안정적인 매출을 냅니다."
+    }
+   },
+   "latest_models": [
+    "Gemini 3.5 Flash-Lite"
    ],
    "aliases": [],
    "match": "exact",
@@ -9721,6 +10330,15 @@
      "score": 3
     }
    ],
+   "topics": {
+    "near": {
+     "q": "restaurant-brands-best-general-7",
+     "model": "Claude Haiku 5.5",
+     "week": "2026-11-15",
+     "text": "주점 업종에서는 투다리(가맹점 1,292개), 역전할머니맥주1982(968개) 등 규모가 큰 브랜드가 확인됩니다."
+    }
+   },
+   "latest_models": [],
    "aliases": [],
    "match": "alias",
    "flags": [],
@@ -9970,6 +10588,15 @@
      "score": -3
     }
    ],
+   "topics": {
+    "sales": {
+     "q": "restaurant-brands-best-general-7",
+     "model": "Google AI Overviews",
+     "week": "2026-11-22",
+     "text": "중대형 외식 · 샤브20, 일품대패 · 높은 객단가와 매출 규모 확보 가능 · 초기 인테리어 및 보증금 투자비가 큼"
+    }
+   },
+   "latest_models": [],
    "aliases": [],
    "match": "exact",
    "flags": [],
@@ -10210,6 +10837,23 @@
      "score": 2
     }
    ],
+   "topics": {
+    "sales": {
+     "q": "restaurant-brands-best-general-7",
+     "model": "Gemini 3.5 Flash-Lite",
+     "week": "2026-12-20",
+     "text": "국물 및 포차형 요리: ‘한신우동’처럼 식사와 가벼운 안주류를 겸할 수 있는 브랜드들은 저녁·야간 매출까지 확보할 수 있어 점주들의 선호도가 높은 편입니다."
+    },
+    "cost": {
+     "q": "restaurant-brands-best-general-7",
+     "model": "Google AI Overviews",
+     "week": "2026-12-13",
+     "text": "분식·면류 · 153구포국수, 한신우동, 은화수식당 · 소자본·소형 평수 가능, 빠른 회전율 · 배달 수수료 비중 관리, 주변 상권 유동인구 필수"
+    }
+   },
+   "latest_models": [
+    "Gemini 3.5 Flash-Lite"
+   ],
    "aliases": [],
    "match": "exact",
    "flags": [],
@@ -10442,6 +11086,29 @@
      "text": "5. 라화쿵푸 / 라쿵푸마라탕 (원조 격의 얼얼한 맛)",
      "score": 6
     }
+   ],
+   "topics": {
+    "own": {
+     "q": "restaurant-brands-best-general-7",
+     "model": "Naver AI Tab",
+     "week": "2026-12-06",
+     "text": "소자본·저폐점률 추천 브랜드: 소담촌과 라쿵푸마라탕"
+    },
+    "sales": {
+     "q": "restaurant-brands-best-general-7",
+     "model": "Naver AI Tab",
+     "week": "2026-12-06",
+     "text": "라쿵푸마라탕은 비교 자료에서 본사 공개 창업비용 6,230만 원, 연평균 매출 1억 3,492만 원으로 제시됐습니다."
+    },
+    "cost": {
+     "q": "restaurant-brands-best-general-7",
+     "model": "Naver AI Tab",
+     "week": "2026-11-22",
+     "text": "라쿵푸마라탕은 중식 분야에서 공개 창업비용 6,230만 원, 연평균 매출 1억 3,492만 원으로 집계됐습니다."
+    }
+   },
+   "latest_models": [
+    "Naver AI Tab"
    ],
    "aliases": [],
    "match": "exact",
@@ -10690,6 +11357,21 @@
      "score": -1
     }
    ],
+   "topics": {
+    "own": {
+     "q": "restaurant-brands-best-general-7",
+     "model": "Claude Haiku 5.5",
+     "week": "2026-11-01",
+     "text": "다만 순수타코는 월평균 매출이 98만 원으로 공시돼 있어, 매출 수치와 폐점률을 반드시 같이 보셔야 합니다."
+    },
+    "cost": {
+     "q": "restaurant-brands-best-general-7",
+     "model": "Claude Haiku 5.5",
+     "week": "2026-11-29",
+     "text": "소자본 옵션 – 순수타코, 올쿡24: 투자비가 3,000만 원대로 낮은 편입니다."
+    }
+   },
+   "latest_models": [],
    "aliases": [],
    "match": "exact",
    "flags": [
@@ -10926,6 +11608,17 @@
      "text": "우지커피",
      "score": -3
     }
+   ],
+   "topics": {
+    "near": {
+     "q": "restaurant-brands-best-general-7",
+     "model": "Naver AI Briefing",
+     "week": "2026-11-08",
+     "text": "커피/음료 분야에서는 메가MGC커피, 컴포즈커피, 우지커피 등이 언급되며, 이들은 높은 가맹점 수와 인지도를 보입니다."
+    }
+   },
+   "latest_models": [
+    "Naver AI Tab"
    ],
    "aliases": [],
    "match": "alias",
@@ -11175,6 +11868,21 @@
      "score": -3
     }
    ],
+   "topics": {
+    "sales": {
+     "q": "restaurant-brands-best-general-7",
+     "model": "Claude Haiku 5.5",
+     "week": "2026-11-08",
+     "text": "이삭토스트: 소규모 매장으로 초기 투자 부담이 낮은 편이라는 평가가 있지만, 월평균 매출은 약 1,400만 원으로 낮게 나옵니다."
+    },
+    "cost": {
+     "q": "restaurant-brands-best-general-7",
+     "model": "Claude Haiku 5.5",
+     "week": "2026-12-06",
+     "text": "이삭토스트: 분식 업종으로, 자료상 가맹점 890개, 평균매출 2억 4,500만원, 부담금 합계 8,800만원입니다."
+    }
+   },
+   "latest_models": [],
    "aliases": [],
    "match": "exact",
    "flags": [],
@@ -11412,6 +12120,34 @@
      "text": "규모(매장 수) 1위는 꾸준히 매장 확장을 해온 BBQ가 우세한 편이며, 매출액 1위는 bhc가 대표적입니다.",
      "score": 10
     }
+   ],
+   "topics": {
+    "sales": {
+     "q": "restaurant-brands-best-general-7",
+     "model": "Naver AI Tab",
+     "week": "2026-11-29",
+     "text": "BBQ와 BHC는 공시 창업비용이 각각 9,079만 원과 9,003만 원으로 비슷하지만, 연평균 매출은 BHC가 더 높게 제시됐습니다."
+    },
+    "cost": {
+     "q": "restaurant-brands-best-general-7",
+     "model": "Claude Haiku 5.5",
+     "week": "2026-11-08",
+     "text": "BBQ: 가맹점 2,387개, 월평균 매출 약 4,240만 원, 총 투자비용 약 1억 4,139만 원입니다(같은 자료)."
+    },
+    "near": {
+     "q": "restaurant-brands-best-general",
+     "model": "Gemini 3.5 Flash-Lite",
+     "week": "2026-11-29",
+     "text": "규모(매장 수) 1위는 꾸준히 매장 확장을 해온 BBQ가 우세한 편이며, 매출액 1위는 bhc가 대표적입니다."
+    }
+   },
+   "latest_models": [
+    "Claude Haiku 5.5",
+    "GPT-6 Luna",
+    "Gemini 3.5 Flash-Lite",
+    "Google AI Overviews",
+    "Naver AI Briefing",
+    "Naver AI Tab"
    ],
    "aliases": [
     {
@@ -11711,6 +12447,10 @@
      "score": -2
     }
    ],
+   "topics": {},
+   "latest_models": [
+    "Naver AI Tab"
+   ],
    "aliases": [],
    "match": "exact",
    "flags": [
@@ -11945,6 +12685,15 @@
      "score": 0
     }
    ],
+   "topics": {
+    "sales": {
+     "q": "restaurant-brands-best-general-7",
+     "model": "Claude Haiku 5.5",
+     "week": "2026-11-22",
+     "text": "명륜진사갈비: 가맹점 544개, 월평균 매출 6,090만원, 총 투자비용 2억 6,114만원입니다."
+    }
+   },
+   "latest_models": [],
    "aliases": [],
    "match": "exact",
    "flags": [],
@@ -12172,6 +12921,15 @@
      "score": -4
     }
    ],
+   "topics": {
+    "cost": {
+     "q": "restaurant-brands-best-general-7",
+     "model": "Claude Haiku 5.5",
+     "week": "2026-11-29",
+     "text": "소자본 옵션 – 순수타코, 올쿡24: 투자비가 3,000만 원대로 낮은 편입니다."
+    }
+   },
+   "latest_models": [],
    "aliases": [],
    "match": "exact",
    "flags": [],
@@ -12390,6 +13148,10 @@
      "text": "추천 업종 유형: 족발·보쌈 전문점(예: 족발야시장, 이장군족발보쌈 등), 감자탕·국밥 복합형 브랜드",
      "score": 1
     }
+   ],
+   "topics": {},
+   "latest_models": [
+    "Gemini 3.5 Flash-Lite"
    ],
    "aliases": [],
    "match": "exact",
@@ -12621,6 +13383,33 @@
      "score": 1
     }
    ],
+   "topics": {
+    "sales": {
+     "q": "restaurant-brands-best-general-7",
+     "model": "Naver AI Briefing",
+     "week": "2026-11-29",
+     "text": "제육이와짜글이 · 소자본 창업 및 지원 혜택 강조 · 월 매출 5,000만 원 이상 언급"
+    },
+    "cost": {
+     "q": "restaurant-brands-best-general-7",
+     "model": "Naver AI Briefing",
+     "week": "2026-11-29",
+     "text": "소자본 창업 고려: 제육이와짜글이와 같이 월세 지원이나 마케팅 지원 등 본사의 지원 혜택이 있는 한식 프랜차이즈도 소자본 창업 옵션으로 언급됩니다."
+    },
+    "supply": {
+     "q": "restaurant-brands-best-general-7",
+     "model": "Naver AI Tab",
+     "week": "2026-11-15",
+     "text": "제육이와짜글이 · 제육·짜글이 중심 한식, 업종 변경 상담 · 구체적 비용 미확인 · 운영 사례와 원재료 공급 체계 확인"
+    },
+    "help": {
+     "q": "restaurant-brands-best-general-7",
+     "model": "Naver AI Briefing",
+     "week": "2026-11-08",
+     "text": "한식 분야에서는 제육이와짜글이가 월세 지원 및 마케팅 지원 등의 소자본 창업 혜택을 제공하는 것으로 소개되었습니다."
+    }
+   },
+   "latest_models": [],
    "aliases": [],
    "match": "exact",
    "flags": [
@@ -12868,6 +13657,10 @@
      "score": -2
     }
    ],
+   "topics": {},
+   "latest_models": [
+    "Naver AI Tab"
+   ],
    "aliases": [],
    "match": "exact",
    "flags": [
@@ -13088,6 +13881,17 @@
      "score": -3
     }
    ],
+   "topics": {
+    "cost": {
+     "q": "restaurant-brands-best-general-7",
+     "model": "Naver AI Tab",
+     "week": "2026-11-22",
+     "text": "트리플에이커피와 커피무카24는 커피 업종이며, 각각 공개 창업비용은 5,920만 원과 5,340만 원입니다."
+    }
+   },
+   "latest_models": [
+    "Naver AI Tab"
+   ],
    "aliases": [],
    "match": "exact",
    "flags": [],
@@ -13306,6 +14110,33 @@
      "text": "추천 메뉴: 신전떡볶이(순한맛/중간맛/매운맛), 오뎅튀김, 신전김밥",
      "score": 12
     }
+   ],
+   "topics": {
+    "sales": {
+     "q": "restaurant-brands-best-general-4",
+     "model": "Naver AI Tab",
+     "week": "2026-11-15",
+     "text": "매장 수 1위 신전떡볶이와 매출 1위 동대문엽기떡볶이"
+    },
+    "near": {
+     "q": "restaurant-brands-best-general-4",
+     "model": "Naver AI Tab",
+     "week": "2026-11-08",
+     "text": "매장 수 1위 신전떡볶이와 매운맛의 대명사 동대문엽기떡볶이"
+    },
+    "quit": {
+     "q": "restaurant-brands-best-general-4",
+     "model": "Naver AI Tab",
+     "week": "2026-10-25",
+     "text": "신전떡볶이 · 밀떡과 후추·카레향 국물 · 전국 가맹망과 브랜드 인지도 · 가맹점 감소 및 계약 종료 흐름"
+    }
+   },
+   "latest_models": [
+    "Claude Haiku 5.5",
+    "GPT-6 Luna",
+    "Gemini 3.5 Flash-Lite",
+    "Google AI Overviews",
+    "Naver AI Briefing"
    ],
    "aliases": [],
    "match": "exact",
@@ -13605,6 +14436,27 @@
      "score": 9
     }
    ],
+   "topics": {
+    "cost": {
+     "q": "restaurant-brands-best-general-8",
+     "model": "Claude Haiku 5.5",
+     "week": "2026-12-20",
+     "text": "샐러디, 프레퍼스 다이어트 푸드, 훅트포켓 등 주요 브랜드의 가맹비는 약 1,000만원 수준으로 알려져 있습니다."
+    },
+    "near": {
+     "q": "restaurant-brands-best-general-8",
+     "model": "Google AI Overviews",
+     "week": "2026-12-06",
+     "text": "샐러디: 매장 수가 많고 토핑·드레싱 커스터마이징이 쉬워 입문자에게 가장 무난합니다."
+    }
+   },
+   "latest_models": [
+    "Claude Haiku 5.5",
+    "GPT-6 Luna",
+    "Gemini 3.5 Flash-Lite",
+    "Google AI Overviews",
+    "Naver AI Briefing"
+   ],
    "aliases": [],
    "match": "exact",
    "flags": [],
@@ -13896,6 +14748,13 @@
      "text": "다이어트 시 섭취하기 좋은 샐러드 프랜차이즈로는 샐러디, 포케올데이, 슬로우캘리 등이 추천되며, 각 브랜드마다 특징과 장점이 다릅니다.",
      "score": 7
     }
+   ],
+   "topics": {},
+   "latest_models": [
+    "GPT-6 Luna",
+    "Google AI Overviews",
+    "Naver AI Briefing",
+    "Naver AI Tab"
    ],
    "aliases": [],
    "match": "exact",
@@ -14191,6 +15050,17 @@
      "score": 2
     }
    ],
+   "topics": {
+    "cost": {
+     "q": "restaurant-brands-best-general-7",
+     "model": "Gemini 3.6 Flash",
+     "week": "2026-11-08",
+     "text": "초보 / 소자본 / 1인 창업: 테이크아웃 커피(메가/컴포즈), 프랭크버거, 1인 분식"
+    }
+   },
+   "latest_models": [
+    "Gemini 3.5 Flash-Lite"
+   ],
    "aliases": [],
    "match": "exact",
    "flags": [],
@@ -14452,6 +15322,18 @@
      "text": "족발야시장 — 231개 가맹점 1. 다양한 메뉴 구성과 젊은 층 선호도가 높음.",
      "score": 6
     }
+   ],
+   "topics": {
+    "near": {
+     "q": "restaurant-brands-best-general-5",
+     "model": "Microsoft Copilot",
+     "week": "2026-11-08",
+     "text": "족발야시장 — 231개 가맹점 1. 다양한 메뉴 구성과 젊은 층 선호도가 높음."
+    }
+   },
+   "latest_models": [
+    "GPT-6 Luna",
+    "Gemini 3.5 Flash-Lite"
    ],
    "aliases": [],
    "match": "exact",
@@ -14733,6 +15615,17 @@
      "score": 6
     }
    ],
+   "topics": {
+    "sales": {
+     "q": "restaurant-brands-best-general-7",
+     "model": "Microsoft Copilot",
+     "week": "2026-10-25",
+     "text": "빽보이피자 — 18개월 만에 200호점 돌파, 더본코리아 매출 2배 성장 장점: 소규모 점포·배달 전문·손쉬운 레시피"
+    }
+   },
+   "latest_models": [
+    "Naver AI Briefing"
+   ],
    "aliases": [],
    "match": "exact",
    "flags": [],
@@ -14962,6 +15855,23 @@
      "text": "파리바게뜨 / 뚜레쥬르. 최근 건강식 라인업이 강화되면서 케이준 치킨 샐러드나 리코타 치즈 샐러드 등을 동네 어디서나 쉽게 구매할 수 있습니다.",
      "score": 4
     }
+   ],
+   "topics": {
+    "cost": {
+     "q": "restaurant-brands-best-general-7",
+     "model": "Naver AI Tab",
+     "week": "2026-11-29",
+     "text": "파리바게뜨는 공시 창업비용이 2억 8,060만 원으로 커피·치킨 업종보다 높습니다."
+    },
+    "near": {
+     "q": "restaurant-brands-best-general-7",
+     "model": "Claude Haiku 5.5",
+     "week": "2026-11-29",
+     "text": "(가맹점 수 1위 메가엠지씨커피 4,016개·2위 파리바게뜨 3,352개·3위 컴포즈커피 2,649개)"
+    }
+   },
+   "latest_models": [
+    "Google AI Overviews"
    ],
    "aliases": [],
    "match": "exact",
@@ -15193,6 +16103,15 @@
      "score": 4
     }
    ],
+   "topics": {
+    "own": {
+     "q": "restaurant-brands-best-general-7",
+     "model": "Naver AI Tab",
+     "week": "2026-12-06",
+     "text": "왓더버거는 5년간 폐업률 1% 미만을 내세우고 있어요."
+    }
+   },
+   "latest_models": [],
    "aliases": [],
    "match": "exact",
    "flags": [],
@@ -15424,6 +16343,8 @@
      "score": -6
     }
    ],
+   "topics": {},
+   "latest_models": [],
    "aliases": [
     {
      "name": "고봉민",
@@ -15644,6 +16565,8 @@
      "score": -1
     }
    ],
+   "topics": {},
+   "latest_models": [],
    "aliases": [],
    "match": "exact",
    "flags": [],
@@ -15857,6 +16780,10 @@
      "text": "덮덮밥, 돼지게티, 집밥뚝딱 같은 한 끼 식사형 브랜드도 최근 주목받고 있습니다.",
      "score": 1
     }
+   ],
+   "topics": {},
+   "latest_models": [
+    "Claude Haiku 5.5"
    ],
    "aliases": [],
    "match": "exact",
@@ -16075,6 +17002,10 @@
      "score": 1
     }
    ],
+   "topics": {},
+   "latest_models": [
+    "Claude Haiku 5.5"
+   ],
    "aliases": [],
    "match": "exact",
    "flags": [
@@ -16292,6 +17223,10 @@
      "score": 10
     }
    ],
+   "topics": {},
+   "latest_models": [
+    "Google AI Overviews"
+   ],
    "aliases": [],
    "match": "exact",
    "flags": [],
@@ -16502,6 +17437,15 @@
      "score": -7
     }
    ],
+   "topics": {
+    "sales": {
+     "q": "restaurant-brands-best-general-7",
+     "model": "Naver AI Tab",
+     "week": "2026-11-22",
+     "text": "마일로는 커피 업종으로 공개 창업비용 6,580만 원, 연평균 매출 2억 9,989만 원으로 집계됐습니다."
+    }
+   },
+   "latest_models": [],
    "aliases": [
     {
      "name": "마일로 (MILO)",
@@ -16722,6 +17666,8 @@
      "score": 6
     }
    ],
+   "topics": {},
+   "latest_models": [],
    "aliases": [],
    "match": "exact",
    "flags": [
@@ -16943,6 +17889,21 @@
      "score": 1
     }
    ],
+   "topics": {
+    "sales": {
+     "q": "restaurant-brands-best-general-7",
+     "model": "Google AI Mode",
+     "week": "2026-11-15",
+     "text": "방가삼대 얼큰한뼈해장국 / 153구포국수: 높은 평균 매출 및 검증된 가맹 시스템 기반의 식사 전문점."
+    },
+    "near": {
+     "q": "restaurant-brands-best-general-7",
+     "model": "Google AI Mode",
+     "week": "2026-11-01",
+     "text": "추천 브랜드 예시: 본죽&비빔밥, 가맹점 수가 탄탄하고 배달과 홀 동시 공략이 가능한 국밥/순대 브랜드(예: 순대고집, 방가삼대 등)."
+    }
+   },
+   "latest_models": [],
    "aliases": [
     {
      "name": "방가삼대",
@@ -17166,6 +18127,8 @@
      "score": -6
     }
    ],
+   "topics": {},
+   "latest_models": [],
    "aliases": [],
    "match": "exact",
    "flags": [
@@ -17381,6 +18344,15 @@
      "score": -3
     }
    ],
+   "topics": {
+    "sales": {
+     "q": "restaurant-brands-best-general-7",
+     "model": "Google AI Overviews",
+     "week": "2026-11-15",
+     "text": "짬뽕관·보배반점. 중식 프랜차이즈는 객단가가 높고 배달 주문 비중이 커 안정적인 매출 구조를 기대할 수 있습니다."
+    }
+   },
+   "latest_models": [],
    "aliases": [],
    "match": "exact",
    "flags": [],
@@ -17585,6 +18557,8 @@
      "score": -3
     }
    ],
+   "topics": {},
+   "latest_models": [],
    "aliases": [],
    "match": "exact",
    "flags": [],
@@ -17799,6 +18773,8 @@
      "score": 7
     }
    ],
+   "topics": {},
+   "latest_models": [],
    "aliases": [],
    "match": "exact",
    "flags": [],
@@ -18009,6 +18985,21 @@
      "score": 4
     }
    ],
+   "topics": {
+    "cost": {
+     "q": "restaurant-brands-best-general-7",
+     "model": "Claude Haiku 5.5",
+     "week": "2026-11-15",
+     "text": "가맹비가 낮은 한식 브랜드로는 삼겹본능(가맹비 55만 원), 놀부김치찜(가맹비 55만 원)이 자료에 나옵니다."
+    },
+    "refee": {
+     "q": "restaurant-brands-best-general-7",
+     "model": "Claude Haiku 5.5",
+     "week": "2026-10-25",
+     "text": "가맹비가 낮은 브랜드: 육만사는 가맹비 33만 원, 삼겹본능은 55만 원으로 진입 부담이 작습니다."
+    }
+   },
+   "latest_models": [],
    "aliases": [],
    "match": "exact",
    "flags": [
@@ -18232,6 +19223,21 @@
      "score": 7
     }
    ],
+   "topics": {
+    "cost": {
+     "q": "restaurant-brands-best-general-7",
+     "model": "Claude Haiku 5.5",
+     "week": "2026-10-25",
+     "text": "순수덮밥: 2026년 10월 기준 총 투자비용이 3,005만 원으로 낮은 편에 속합니다."
+    },
+    "near": {
+     "q": "restaurant-brands-best-general-7",
+     "model": "Naver AI Tab",
+     "week": "2026-11-22",
+     "text": "순수덮밥의 260여 점은 누적 개점 이력이므로 현재 운영 매장 수와 같습니다."
+    }
+   },
+   "latest_models": [],
    "aliases": [],
    "match": "exact",
    "flags": [
@@ -18468,6 +19474,17 @@
      "score": 1
     }
    ],
+   "topics": {
+    "sales": {
+     "q": "restaurant-brands-best-general-7",
+     "model": "Microsoft Copilot",
+     "week": "2026-10-25",
+     "text": "요거트월드 — 매출 40배 성장 장점: 요거트 아이스크림·저당 제품 트렌드, 높은 수익률(53%)"
+    }
+   },
+   "latest_models": [
+    "Gemini 3.5 Flash-Lite"
+   ],
    "aliases": [],
    "match": "exact",
    "flags": [],
@@ -18682,6 +19699,21 @@
      "score": 4
     }
    ],
+   "topics": {
+    "cost": {
+     "q": "restaurant-brands-best-general-7",
+     "model": "Claude Haiku 5.5",
+     "week": "2026-10-25",
+     "text": "가맹비가 낮은 브랜드: 육만사는 가맹비 33만 원, 삼겹본능은 55만 원으로 진입 부담이 작습니다."
+    },
+    "refee": {
+     "q": "restaurant-brands-best-general-7",
+     "model": "Claude Haiku 5.5",
+     "week": "2026-11-22",
+     "text": "육만사: 가맹비 자체는 33만원으로 낮게 공시되어 있습니다."
+    }
+   },
+   "latest_models": [],
    "aliases": [],
    "match": "exact",
    "flags": [
@@ -18911,6 +19943,23 @@
      "score": -2
     }
    ],
+   "topics": {
+    "sales": {
+     "q": "restaurant-brands-best-general-7",
+     "model": "Claude Haiku 5.5",
+     "week": "2026-12-13",
+     "text": "카페: 메가커피, 컴포즈커피, 이디야 등이 거론되지만 시즌 음료나 트렌드 메뉴 의존도가 높으면 매출 변동이 생길 수 있고, 위 회수율 수치처럼 투자 회수가 느린 편입니다."
+    },
+    "near": {
+     "q": "restaurant-brands-best-general-7",
+     "model": "Claude Haiku 5.5",
+     "week": "2026-12-20",
+     "text": "커피: 메가커피, 컴포즈커피, 이디야 등이 언급되지만, 저가 커피는 과잉 경쟁 우려가 큽니다."
+    }
+   },
+   "latest_models": [
+    "Claude Haiku 5.5"
+   ],
    "aliases": [],
    "match": "alias",
    "flags": [],
@@ -19114,6 +20163,10 @@
      "text": "순대고집 / 일품양평해장국 등 국밥·해장국류",
      "score": -3
     }
+   ],
+   "topics": {},
+   "latest_models": [
+    "Naver AI Tab"
    ],
    "aliases": [],
    "match": "exact",
@@ -19336,6 +20389,15 @@
      "score": -4
     }
    ],
+   "topics": {
+    "cost": {
+     "q": "restaurant-brands-best-general-7",
+     "model": "Claude Haiku 5.5",
+     "week": "2026-11-15",
+     "text": "투자비용이 낮은 외식 브랜드로 순수타코, 올쿡24, 제육대가 등이 2026년 순위에 올라 있습니다."
+    }
+   },
+   "latest_models": [],
    "aliases": [],
    "match": "exact",
    "flags": [],
@@ -19539,6 +20601,17 @@
      "text": "칠분통닭",
      "score": -3
     }
+   ],
+   "topics": {
+    "sales": {
+     "q": "restaurant-brands-best-general-7",
+     "model": "Naver AI Tab",
+     "week": "2026-11-22",
+     "text": "칠분통닭은 치킨 업종으로 공개 창업비용 5,159만 원, 연평균 매출 2억 3,716만 원으로 집계됐습니다."
+    }
+   },
+   "latest_models": [
+    "Naver AI Tab"
    ],
    "aliases": [],
    "match": "exact",
@@ -19750,6 +20823,8 @@
      "score": 1
     }
    ],
+   "topics": {},
+   "latest_models": [],
    "aliases": [],
    "match": "alias",
    "flags": [],
@@ -19950,6 +21025,15 @@
      "score": 4
     }
    ],
+   "topics": {
+    "sales": {
+     "q": "restaurant-brands-best-general-7",
+     "model": "Claude Haiku 5.5",
+     "week": "2026-12-06",
+     "text": "쿠우쿠우: 2026년 집계에서 평균 매출 1위로 나왔습니다."
+    }
+   },
+   "latest_models": [],
    "aliases": [],
    "match": "exact",
    "flags": [
@@ -20173,6 +21257,15 @@
      "score": 1
     }
    ],
+   "topics": {
+    "near": {
+     "q": "restaurant-brands-best-general-7",
+     "model": "Claude Haiku 5.5",
+     "week": "2026-11-15",
+     "text": "주점 업종에서는 투다리(가맹점 1,292개), 역전할머니맥주1982(968개) 등 규모가 큰 브랜드가 확인됩니다."
+    }
+   },
+   "latest_models": [],
    "aliases": [],
    "match": "exact",
    "flags": [],
@@ -20381,6 +21474,15 @@
      "score": -3
     }
    ],
+   "topics": {
+    "sales": {
+     "q": "restaurant-brands-best-general-7",
+     "model": "Microsoft Copilot",
+     "week": "2026-10-25",
+     "text": "화락바베큐치킨 — 2년 만에 164개 매장, 매출 5배 증가 장점: 직화 시그니처 메뉴, ‘2분 조리’ 시스템으로 운영 효율↑"
+    }
+   },
+   "latest_models": [],
    "aliases": [],
    "match": "exact",
    "flags": [
@@ -20610,6 +21712,20 @@
      "text": "피자스쿨 (Pizza School): 가격 대비 맛이 훌륭하여 부동의 가성비 1위를 지키고 있습니다.",
      "score": 10
     }
+   ],
+   "topics": {
+    "near": {
+     "q": "restaurant-brands-best-general-2",
+     "model": "Microsoft Copilot",
+     "week": "2026-10-25",
+     "text": "피자스쿨 — 가맹점 수 2위, 저렴한 가격과 익숙한 맛으로 꾸준한 인기 1."
+    }
+   },
+   "latest_models": [
+    "Claude Haiku 5.5",
+    "GPT-6 Luna",
+    "Gemini 3.5 Flash-Lite",
+    "Google AI Overviews"
    ],
    "aliases": [],
    "match": "exact",
@@ -20903,6 +22019,27 @@
      "score": 10
     }
    ],
+   "topics": {
+    "sales": {
+     "q": "restaurant-brands-best-general-6",
+     "model": "Naver AI Briefing",
+     "week": "2026-12-13",
+     "text": "탕화쿵푸마라탕 · 중국 본토의 맛 표방, 대형 브랜드 · 압도적인 인지도와 안정적인 매출, 550개 이상 가맹점 운영"
+    },
+    "near": {
+     "q": "restaurant-brands-best-general-6",
+     "model": "Google AI Overviews",
+     "week": "2026-11-22",
+     "text": "탕화쿵푸마라탕: 부드럽고 고소한 사골 베이스의 대중적인 국물 맛이 특징이며, 매장 수가 많아 접근성이 좋습니다."
+    }
+   },
+   "latest_models": [
+    "Claude Haiku 5.5",
+    "GPT-6 Luna",
+    "Gemini 3.5 Flash-Lite",
+    "Google AI Overviews",
+    "Naver AI Briefing"
+   ],
    "aliases": [],
    "match": "exact",
    "flags": [],
@@ -21190,6 +22327,26 @@
      "text": "가장 호불호 없이 만족도가 높은 곳을 원하신다면 가장맛있는족발(가족)을 최우선으로 추천합니다.",
      "score": 10
     }
+   ],
+   "topics": {
+    "sales": {
+     "q": "restaurant-brands-best-general-7",
+     "model": "Claude Haiku 5.5",
+     "week": "2026-11-22",
+     "text": "가장맛있는족발: 총 투자비용 약 2억 663만원, 월평균 매출 5,265만원으로 집계되었습니다."
+    },
+    "near": {
+     "q": "restaurant-brands-best-general-5",
+     "model": "Google AI Overviews",
+     "week": "2026-12-13",
+     "text": "가장맛있는족발 (가족). 국내 가맹점 수 1위의 대표 브랜드입니다."
+    }
+   },
+   "latest_models": [
+    "Claude Haiku 5.5",
+    "Gemini 3.5 Flash-Lite",
+    "Google AI Overviews",
+    "Naver AI Briefing"
    ],
    "aliases": [],
    "match": "exact",
@@ -21485,6 +22642,32 @@
      "score": 6
     }
    ],
+   "topics": {
+    "sales": {
+     "q": "restaurant-brands-best-general-7",
+     "model": "Claude Haiku 5.5",
+     "week": "2026-11-22",
+     "text": "처갓집양념치킨: 가맹점 1,246개, 월평균 매출 2,858만원, 총 투자비용 4,225만원으로 기재되어 있습니다."
+    },
+    "cost": {
+     "q": "restaurant-brands-best-general",
+     "model": "Claude Haiku 5.5",
+     "week": "2026-11-01",
+     "text": "창업 비용만 보면 처갓집양념치킨(약 2,685만 원), 호식이두마리치킨(약 2,270만 원) 등이 낮은 편으로 나타납니다(startuplus 자료 기준)."
+    },
+    "near": {
+     "q": "restaurant-brands-best-general",
+     "model": "Google AI Mode",
+     "week": "2026-10-25",
+     "text": "처갓집양념치킨 및 60계치킨 : 처갓집양념치킨은 1,200개가 넘는 탄탄한 가맹점 수를, 60계치킨은 트렌디한 메뉴와 마케팅으로 높은 소비자 평판과 인기를 끌며 상위권을 형성하고 있습니다."
+    }
+   },
+   "latest_models": [
+    "Claude Haiku 5.5",
+    "GPT-6 Luna",
+    "Gemini 3.5 Flash-Lite",
+    "Google AI Overviews"
+   ],
    "aliases": [],
    "match": "exact",
    "flags": [],
@@ -21730,6 +22913,27 @@
      "text": "롯데리아 — 한국식 친숙한 맛 불고기·새우버거처럼 한국인 입맛에 맞춘 메뉴가 많고 전국 어디서나 접근성이 좋습니다 1. 대표 메뉴로 한우불고기버거, 모짜렐라인더버거 등을 선호하는 의견이 있습니다 1.",
      "score": 12
     }
+   ],
+   "topics": {
+    "supply": {
+     "q": "restaurant-brands-best-general-7",
+     "model": "Google AI Overviews",
+     "week": "2026-11-08",
+     "text": "롯데리아 / 노브랜드 버거: 안정적인 본사 물류 시스템과 패스트푸드 특유의 무인 키오스크/자동화로 인건비 부담을 낮출 수 있는 대형 브랜드입니다."
+    },
+    "near": {
+     "q": "restaurant-brands-best-general-3",
+     "model": "Microsoft Copilot",
+     "week": "2026-10-25",
+     "text": "대중적·익숙한 맛 · 롯데리아 · 브랜드파워·전국 매장 수 1위 2"
+    }
+   },
+   "latest_models": [
+    "Claude Haiku 5.5",
+    "Gemini 3.5 Flash-Lite",
+    "Google AI Overviews",
+    "Naver AI Briefing",
+    "Naver AI Tab"
    ],
    "aliases": [],
    "match": "exact",
@@ -22030,6 +23234,31 @@
      "score": 7
     }
    ],
+   "topics": {
+    "sales": {
+     "q": "restaurant-brands-best-general-4",
+     "model": "Naver AI Tab",
+     "week": "2026-11-29",
+     "text": "반면 청년다방은 제시된 다섯 브랜드 중 월평균 매출이 가장 높았지만, 창업비용도 높은 편이에요."
+    },
+    "near": {
+     "q": "restaurant-brands-best-general-4",
+     "model": "Claude Haiku 5.5",
+     "week": "2026-11-22",
+     "text": "청년다방: 가맹점 수와 매출 모두 상위권입니다."
+    },
+    "help": {
+     "q": "restaurant-brands-best-general-7",
+     "model": "Google AI Overviews",
+     "week": "2026-11-15",
+     "text": "청년다방·명랑핫도그. 조리 매뉴얼이 체계화되어 있어 외식업 초보자도 비교적 수월하게 운영할 수 있는 분식 브랜드입니다."
+    }
+   },
+   "latest_models": [
+    "Claude Haiku 5.5",
+    "GPT-6 Luna",
+    "Gemini 3.5 Flash-Lite"
+   ],
    "aliases": [],
    "match": "exact",
    "flags": [],
@@ -22280,6 +23509,18 @@
      "text": "8위: 푸라닭 (매출액 약 1,050억 원대)",
      "score": 3
     }
+   ],
+   "topics": {
+    "sales": {
+     "q": "restaurant-brands-best-general",
+     "model": "Google AI Overviews",
+     "week": "2026-10-25",
+     "text": "8위: 푸라닭 (매출액 약 1,050억 원대)"
+    }
+   },
+   "latest_models": [
+    "Gemini 3.5 Flash-Lite",
+    "Google AI Overviews"
    ],
    "aliases": [],
    "match": "exact",
@@ -22551,6 +23792,17 @@
      "score": 9
     }
    ],
+   "topics": {
+    "supply": {
+     "q": "restaurant-brands-best-general-7",
+     "model": "Google AI Overviews",
+     "week": "2026-11-08",
+     "text": "롯데리아 / 노브랜드 버거: 안정적인 본사 물류 시스템과 패스트푸드 특유의 무인 키오스크/자동화로 인건비 부담을 낮출 수 있는 대형 브랜드입니다."
+    }
+   },
+   "latest_models": [
+    "Gemini 3.5 Flash-Lite"
+   ],
    "aliases": [],
    "match": "exact",
    "flags": [],
@@ -22789,6 +24041,12 @@
      "text": "5. 혼자서도 부담 없이: 싸움의고수",
      "score": -3
     }
+   ],
+   "topics": {},
+   "latest_models": [
+    "GPT-6 Luna",
+    "Gemini 3.5 Flash-Lite",
+    "Google AI Overviews"
    ],
    "aliases": [],
    "match": "exact",
@@ -23037,6 +24295,8 @@
      "score": 6
     }
    ],
+   "topics": {},
+   "latest_models": [],
    "aliases": [],
    "match": "exact",
    "flags": [],
@@ -23270,6 +24530,11 @@
      "score": 3
     }
    ],
+   "topics": {},
+   "latest_models": [
+    "Claude Haiku 5.5",
+    "Google AI Overviews"
+   ],
    "aliases": [
     {
      "name": "뜌레쥬르",
@@ -23461,6 +24726,10 @@
      "text": "이 밖에 페리카나(약 1,000개), 네네치킨(약 950개), 멕시카나, 지코바양념치킨, 호식이두마리치킨 등이 뒤를 잇습니다.",
      "score": -8
     }
+   ],
+   "topics": {},
+   "latest_models": [
+    "Naver AI Tab"
    ],
    "aliases": [],
    "match": "exact",
@@ -23695,6 +24964,17 @@
      "score": 4
     }
    ],
+   "topics": {
+    "near": {
+     "q": "restaurant-brands-best-general-4",
+     "model": "Claude Haiku 5.5",
+     "week": "2026-12-06",
+     "text": "3. 33떡볶이: 소형 매장, 가맹점 수 많음"
+    }
+   },
+   "latest_models": [
+    "Google AI Overviews"
+   ],
    "aliases": [],
    "match": "exact",
    "flags": [],
@@ -23913,6 +25193,8 @@
      "score": -2
     }
    ],
+   "topics": {},
+   "latest_models": [],
    "aliases": [],
    "match": "exact",
    "flags": [
@@ -24126,6 +25408,8 @@
      "score": -3
     }
    ],
+   "topics": {},
+   "latest_models": [],
    "aliases": [],
    "match": "exact",
    "flags": [
@@ -24335,6 +25619,8 @@
      "score": 7
     }
    ],
+   "topics": {},
+   "latest_models": [],
    "aliases": [],
    "match": "alias",
    "flags": [],
@@ -24536,6 +25822,10 @@
      "score": -1
     }
    ],
+   "topics": {},
+   "latest_models": [
+    "Claude Haiku 5.5"
+   ],
    "aliases": [],
    "match": "exact",
    "flags": [
@@ -24725,6 +26015,8 @@
    "quotes": [],
    "quotes_total": 0,
    "said": [],
+   "topics": {},
+   "latest_models": [],
    "aliases": [],
    "match": "exact",
    "flags": [
@@ -24915,6 +26207,15 @@
      "score": 4
     }
    ],
+   "topics": {
+    "cost": {
+     "q": "restaurant-brands-best-general-7",
+     "model": "Claude Haiku 5.5",
+     "week": "2026-12-13",
+     "text": "공릉동원조멸치국수는 총 투자비용 2,616만원, 가맹점 120개로 제시된 자료가 있습니다."
+    }
+   },
+   "latest_models": [],
    "aliases": [],
    "match": "exact",
    "flags": [],
@@ -25112,6 +26413,8 @@
      "score": 4
     }
    ],
+   "topics": {},
+   "latest_models": [],
    "aliases": [],
    "match": "exact",
    "flags": [
@@ -25311,6 +26614,8 @@
      "score": 0
     }
    ],
+   "topics": {},
+   "latest_models": [],
    "aliases": [],
    "match": "exact",
    "flags": [
@@ -25515,6 +26820,8 @@
      "score": 2
     }
    ],
+   "topics": {},
+   "latest_models": [],
    "aliases": [],
    "match": "exact",
    "flags": [],
@@ -25712,6 +27019,8 @@
      "score": -6
     }
    ],
+   "topics": {},
+   "latest_models": [],
    "aliases": [],
    "match": "exact",
    "flags": [],
@@ -25909,6 +27218,15 @@
      "score": 4
     }
    ],
+   "topics": {
+    "cost": {
+     "q": "restaurant-brands-best-general-7",
+     "model": "Claude Haiku 5.5",
+     "week": "2026-11-15",
+     "text": "가맹비가 낮은 한식 브랜드로는 삼겹본능(가맹비 55만 원), 놀부김치찜(가맹비 55만 원)이 자료에 나옵니다."
+    }
+   },
+   "latest_models": [],
    "aliases": [],
    "match": "exact",
    "flags": [
@@ -26119,6 +27437,21 @@
      "score": 4
     }
    ],
+   "topics": {
+    "sales": {
+     "q": "restaurant-brands-best-general-7",
+     "model": "Claude Haiku 5.5",
+     "week": "2026-12-06",
+     "text": "누구나홀딱반한닭: 한 블로그는 창업비용을 약 7,000만 원, 연 매출을 3~4억 원 수준으로 정리했습니다."
+    },
+    "cost": {
+     "q": "restaurant-brands-best-general-7",
+     "model": "Claude Haiku 5.5",
+     "week": "2026-12-06",
+     "text": "같은 자료는 소자본으로 시작하고 싶다면 '누구나홀딱반한닭', 저가 커피 브랜드를 추천합니다."
+    }
+   },
+   "latest_models": [],
    "aliases": [],
    "match": "exact",
    "flags": [],
@@ -26306,6 +27639,8 @@
      "score": -5
     }
    ],
+   "topics": {},
+   "latest_models": [],
    "aliases": [],
    "match": "exact",
    "flags": [],
@@ -26503,6 +27838,8 @@
      "score": 4
     }
    ],
+   "topics": {},
+   "latest_models": [],
    "aliases": [],
    "match": "exact",
    "flags": [
@@ -26706,6 +28043,8 @@
      "score": -3
     }
    ],
+   "topics": {},
+   "latest_models": [],
    "aliases": [],
    "match": "exact",
    "flags": [],
@@ -26902,6 +28241,8 @@
      "score": 4
     }
    ],
+   "topics": {},
+   "latest_models": [],
    "aliases": [],
    "match": "alias",
    "flags": [],
@@ -27085,6 +28426,8 @@
      "score": 4
     }
    ],
+   "topics": {},
+   "latest_models": [],
    "aliases": [],
    "match": "exact",
    "flags": [
@@ -27298,6 +28641,8 @@
      "score": 2
     }
    ],
+   "topics": {},
+   "latest_models": [],
    "aliases": [],
    "match": "exact",
    "flags": [],
@@ -27495,6 +28840,15 @@
      "score": 4
     }
    ],
+   "topics": {
+    "sales": {
+     "q": "restaurant-brands-best-general-7",
+     "model": "Claude Haiku 5.5",
+     "week": "2026-11-22",
+     "text": "두찜: 가맹점 627개, 월평균 매출 4,066만원, 총 투자비용 4,941만원으로, 투자비용 대비 매출이 높게 나타난 브랜드입니다."
+    }
+   },
+   "latest_models": [],
    "aliases": [],
    "match": "exact",
    "flags": [],
@@ -27682,6 +29036,8 @@
      "score": 4
     }
    ],
+   "topics": {},
+   "latest_models": [],
    "aliases": [],
    "match": "exact",
    "flags": [],
@@ -27879,6 +29235,8 @@
      "score": -7
     }
    ],
+   "topics": {},
+   "latest_models": [],
    "aliases": [],
    "match": "exact",
    "flags": [
@@ -28083,6 +29441,8 @@
      "score": -7
     }
    ],
+   "topics": {},
+   "latest_models": [],
    "aliases": [],
    "match": "exact",
    "flags": [],
@@ -28280,6 +29640,8 @@
      "score": 1
     }
    ],
+   "topics": {},
+   "latest_models": [],
    "aliases": [],
    "match": "exact",
    "flags": [],
@@ -28477,6 +29839,15 @@
      "score": 4
     }
    ],
+   "topics": {
+    "help": {
+     "q": "restaurant-brands-best-general-7",
+     "model": "Google AI Overviews",
+     "week": "2026-11-15",
+     "text": "청년다방·명랑핫도그. 조리 매뉴얼이 체계화되어 있어 외식업 초보자도 비교적 수월하게 운영할 수 있는 분식 브랜드입니다."
+    }
+   },
+   "latest_models": [],
    "aliases": [],
    "match": "alias",
    "flags": [],
@@ -28669,6 +30040,17 @@
      "text": "소형 수제버거: 목동버거는 B급 입지 8평에서 월평균 매출 5000만원이라는 운영 사례가 소개됐습니다.",
      "score": 4
     }
+   ],
+   "topics": {
+    "sales": {
+     "q": "restaurant-brands-best-general-7",
+     "model": "Claude Haiku 5.5",
+     "week": "2026-12-20",
+     "text": "소형 수제버거: 목동버거는 B급 입지 8평에서 월평균 매출 5000만원이라는 운영 사례가 소개됐습니다."
+    }
+   },
+   "latest_models": [
+    "Claude Haiku 5.5"
    ],
    "aliases": [],
    "match": "exact",
@@ -28874,6 +30256,10 @@
      "score": -2
     }
    ],
+   "topics": {},
+   "latest_models": [
+    "Naver AI Briefing"
+   ],
    "aliases": [],
    "match": "exact",
    "flags": [],
@@ -29051,6 +30437,8 @@
      "score": 4
     }
    ],
+   "topics": {},
+   "latest_models": [],
    "aliases": [],
    "match": "alias",
    "flags": [],
@@ -29237,6 +30625,8 @@
      "score": 7
     }
    ],
+   "topics": {},
+   "latest_models": [],
    "aliases": [],
    "match": "exact",
    "flags": [],
@@ -29434,6 +30824,8 @@
      "score": 4
     }
    ],
+   "topics": {},
+   "latest_models": [],
    "aliases": [],
    "match": "exact",
    "flags": [],
@@ -29621,6 +31013,8 @@
      "score": 9
     }
    ],
+   "topics": {},
+   "latest_models": [],
    "aliases": [],
    "match": "exact",
    "flags": [
@@ -29825,6 +31219,8 @@
      "score": 0
     }
    ],
+   "topics": {},
+   "latest_models": [],
    "aliases": [],
    "match": "exact",
    "flags": [
@@ -30035,6 +31431,8 @@
      "score": 10
     }
    ],
+   "topics": {},
+   "latest_models": [],
    "aliases": [],
    "match": "exact",
    "flags": [],
@@ -30202,6 +31600,8 @@
      "score": 10
     }
    ],
+   "topics": {},
+   "latest_models": [],
    "aliases": [],
    "match": "exact",
    "flags": [
@@ -30406,6 +31806,8 @@
      "score": -2
     }
    ],
+   "topics": {},
+   "latest_models": [],
    "aliases": [],
    "match": "exact",
    "flags": [],
@@ -30603,6 +32005,8 @@
      "score": 0
     }
    ],
+   "topics": {},
+   "latest_models": [],
    "aliases": [],
    "match": "exact",
    "flags": [
@@ -30815,6 +32219,8 @@
      "score": -2
     }
    ],
+   "topics": {},
+   "latest_models": [],
    "aliases": [],
    "match": "exact",
    "flags": [
@@ -31015,6 +32421,15 @@
      "score": 4
     }
    ],
+   "topics": {
+    "help": {
+     "q": "restaurant-brands-best-general-7",
+     "model": "Naver AI Tab",
+     "week": "2026-11-08",
+     "text": "성공국밥은 기존 매장의 시설과 주방 기물을 활용하는 업종 변경이나 배달 특화 매장 운영을 지원한다고 소개됐습니다."
+    }
+   },
+   "latest_models": [],
    "aliases": [],
    "match": "exact",
    "flags": [
@@ -31224,6 +32639,10 @@
      "score": 1
     }
    ],
+   "topics": {},
+   "latest_models": [
+    "Naver AI Briefing"
+   ],
    "aliases": [],
    "match": "exact",
    "flags": [
@@ -31408,6 +32827,8 @@
      "score": 1
     }
    ],
+   "topics": {},
+   "latest_models": [],
    "aliases": [],
    "match": "exact",
    "flags": [
@@ -31608,6 +33029,15 @@
      "score": 4
     }
    ],
+   "topics": {
+    "sales": {
+     "q": "restaurant-brands-best-general-7",
+     "model": "Claude Haiku 5.5",
+     "week": "2026-12-06",
+     "text": "숙성도: 창업비용 2억 원 이상, 월 매출 6천만 원 이상, 고급 프리미엄 브랜드로 정리되어 있습니다."
+    }
+   },
+   "latest_models": [],
    "aliases": [],
    "match": "exact",
    "flags": [
@@ -31802,6 +33232,8 @@
      "score": -3
     }
    ],
+   "topics": {},
+   "latest_models": [],
    "aliases": [],
    "match": "exact",
    "flags": [],
@@ -31959,6 +33391,8 @@
      "score": 1
     }
    ],
+   "topics": {},
+   "latest_models": [],
    "aliases": [],
    "match": "exact",
    "flags": [],
@@ -32156,6 +33590,10 @@
      "score": -2
     }
    ],
+   "topics": {},
+   "latest_models": [
+    "Naver AI Briefing"
+   ],
    "aliases": [],
    "match": "exact",
    "flags": [],
@@ -32326,6 +33764,8 @@
      "score": -3
     }
    ],
+   "topics": {},
+   "latest_models": [],
    "aliases": [],
    "match": "exact",
    "flags": [
@@ -32525,6 +33965,8 @@
      "score": 7
     }
    ],
+   "topics": {},
+   "latest_models": [],
    "aliases": [],
    "match": "exact",
    "flags": [
@@ -32735,6 +34177,15 @@
      "score": 7
     }
    ],
+   "topics": {
+    "cost": {
+     "q": "restaurant-brands-best-general-7",
+     "model": "Microsoft Copilot",
+     "week": "2026-10-25",
+     "text": "용용선생 — 2021년 11곳 → 2023년 112곳 장점: 홍콩 감성 인테리어, 고량주 인기, 자체 유통·계육공장"
+    }
+   },
+   "latest_models": [],
    "aliases": [],
    "match": "exact",
    "flags": [],
@@ -32932,6 +34383,15 @@
      "score": 7
     }
    ],
+   "topics": {
+    "cost": {
+     "q": "restaurant-brands-best-general-7",
+     "model": "Naver AI Tab",
+     "week": "2026-10-25",
+     "text": "순대고집은 2026년 10월 둘째 주 인기 순위 1위이며, 월남면반은 소형 매장과 간편 조리 운영에, 미태리는 평균 3분 조리와 홀·포장·배달 병행에 강점이 있지만, 실제 창업비와 수익성은 정보공개서와 상권·임대료·인건비를 기준으로 비교해야 합니다."
+    }
+   },
+   "latest_models": [],
    "aliases": [],
    "match": "exact",
    "flags": [
@@ -33125,6 +34585,8 @@
      "score": 1
     }
    ],
+   "topics": {},
+   "latest_models": [],
    "aliases": [],
    "match": "exact",
    "flags": [
@@ -33329,6 +34791,15 @@
      "score": 4
     }
    ],
+   "topics": {
+    "cost": {
+     "q": "restaurant-brands-best-general-7",
+     "model": "Google AI Overviews",
+     "week": "2026-12-13",
+     "text": "분식·면류 · 153구포국수, 한신우동, 은화수식당 · 소자본·소형 평수 가능, 빠른 회전율 · 배달 수수료 비중 관리, 주변 상권 유동인구 필수"
+    }
+   },
+   "latest_models": [],
    "aliases": [],
    "match": "exact",
    "flags": [],
@@ -33535,6 +35006,15 @@
      "score": 4
     }
    ],
+   "topics": {
+    "cost": {
+     "q": "restaurant-brands-best-general-7",
+     "model": "Naver AI Tab",
+     "week": "2026-11-22",
+     "text": "제육집막내아들은 한식 업종이며 공개 창업비용은 5,670만 원입니다."
+    }
+   },
+   "latest_models": [],
    "aliases": [],
    "match": "exact",
    "flags": [
@@ -33729,6 +35209,8 @@
      "score": 4
     }
    ],
+   "topics": {},
+   "latest_models": [],
    "aliases": [],
    "match": "exact",
    "flags": [
@@ -33938,6 +35420,15 @@
      "score": 4
     }
    ],
+   "topics": {
+    "sales": {
+     "q": "restaurant-brands-best-general-7",
+     "model": "Naver AI Tab",
+     "week": "2026-11-22",
+     "text": "천안옛날호두과자는 제과제빵 업종이며 공개 창업비용 6,525만 원, 연평균 매출 3억 1,708만 원으로 집계됐습니다."
+    }
+   },
+   "latest_models": [],
    "aliases": [],
    "match": "exact",
    "flags": [],
@@ -34125,6 +35616,15 @@
      "score": 4
     }
    ],
+   "topics": {
+    "cost": {
+     "q": "restaurant-brands-best-general-7",
+     "model": "Naver AI Tab",
+     "week": "2026-11-22",
+     "text": "트리플에이커피와 커피무카24는 커피 업종이며, 각각 공개 창업비용은 5,920만 원과 5,340만 원입니다."
+    }
+   },
+   "latest_models": [],
    "aliases": [],
    "match": "exact",
    "flags": [
@@ -34319,6 +35819,15 @@
      "score": 0
     }
    ],
+   "topics": {
+    "sales": {
+     "q": "restaurant-brands-best-general-7",
+     "model": "Naver AI Tab",
+     "week": "2026-11-15",
+     "text": "코지하우스 · 빠른 가맹점 증가, 높은 점포 매출 · 구체적 비용 미확인 · 초기 투자액과 예상 수익 별도 산정"
+    }
+   },
+   "latest_models": [],
    "aliases": [],
    "match": "exact",
    "flags": [
@@ -34498,6 +36007,15 @@
      "score": 4
     }
    ],
+   "topics": {
+    "cost": {
+     "q": "restaurant-brands-best-general-7",
+     "model": "Naver AI Tab",
+     "week": "2026-11-22",
+     "text": "텍사스파파크레페는 패스트푸드 업종이며 공개 창업비용은 6,484만 원입니다."
+    }
+   },
+   "latest_models": [],
    "aliases": [],
    "match": "exact",
    "flags": [
@@ -34698,6 +36216,8 @@
      "score": 6
     }
    ],
+   "topics": {},
+   "latest_models": [],
    "aliases": [],
    "match": "exact",
    "flags": [
@@ -34883,6 +36403,8 @@
    "quotes": [],
    "quotes_total": 0,
    "said": [],
+   "topics": {},
+   "latest_models": [],
    "aliases": [],
    "match": "exact",
    "flags": [
@@ -35069,6 +36591,8 @@
      "score": -2
     }
    ],
+   "topics": {},
+   "latest_models": [],
    "aliases": [],
    "match": "exact",
    "flags": [
@@ -35273,6 +36797,10 @@
      "score": 13
     }
    ],
+   "topics": {},
+   "latest_models": [
+    "Google AI Overviews"
+   ],
    "aliases": [],
    "match": "exact",
    "flags": [],
@@ -35463,6 +36991,8 @@
      "score": -3
     }
    ],
+   "topics": {},
+   "latest_models": [],
    "aliases": [],
    "match": "exact",
    "flags": [],
@@ -35660,6 +37190,15 @@
      "score": 7
     }
    ],
+   "topics": {
+    "cost": {
+     "q": "restaurant-brands-best-general-7",
+     "model": "Google AI Overviews",
+     "week": "2026-11-01",
+     "text": "효자동솥뚜껑 : 불황기에 강한 삼겹살/미나리 조합의 가성비 브랜드로, 기존 망해가는 식당의 인테리어를 최대한 활용하는 '업종변경 창업'의 강자입니다."
+    }
+   },
+   "latest_models": [],
    "aliases": [],
    "match": "alias",
    "flags": [],
@@ -35857,6 +37396,15 @@
      "score": 4
     }
    ],
+   "topics": {
+    "sales": {
+     "q": "restaurant-brands-best-general-7",
+     "model": "Naver AI Tab",
+     "week": "2026-11-22",
+     "text": "히스피는 커피 업종으로 공개 창업비용 5,030만 원, 연평균 매출 2억 2,226만 원으로 집계됐습니다."
+    }
+   },
+   "latest_models": [],
    "aliases": [],
    "match": "exact",
    "flags": [
@@ -36064,6 +37612,22 @@
      "text": "버거킹 — 직화 패티의 진한 불맛 와퍼의 불향과 두툼한 패티가 특징이며 프리미엄 포지션입니다 1. 실제 이용자들도 “버거킹 와퍼가 가장 맛있다”는 의견이 많습니다 2.",
      "score": 12
     }
+   ],
+   "topics": {
+    "sales": {
+     "q": "restaurant-brands-best-general-3",
+     "model": "Microsoft Copilot",
+     "week": "2026-10-25",
+     "text": "풍미·프리미엄 맛 · 버거킹, 에그셀런트 · 직화구이·브런치형 프리미엄, 높은 평균 매출 1"
+    }
+   },
+   "latest_models": [
+    "Claude Haiku 5.5",
+    "GPT-6 Luna",
+    "Gemini 3.5 Flash-Lite",
+    "Google AI Overviews",
+    "Naver AI Briefing",
+    "Naver AI Tab"
    ],
    "aliases": [],
    "match": "exact",
@@ -36330,6 +37894,28 @@
      "score": 12
     }
    ],
+   "topics": {
+    "sales": {
+     "q": "restaurant-brands-best-general-2",
+     "model": "Microsoft Copilot",
+     "week": "2026-11-08",
+     "text": "도미노피자 — 가맹점 평균 매출 1위(8억 원대)로 품질과 메뉴 다양성이 강점 1."
+    },
+    "near": {
+     "q": "restaurant-brands-best-general-2",
+     "model": "Naver AI Briefing",
+     "week": "2026-11-22",
+     "text": "도미노피자 · 다양한 메뉴 혁신 및 빠른 배송, 높은 선호도 · 2023년 여론조사 1위, 가맹점 수 상위권"
+    }
+   },
+   "latest_models": [
+    "Claude Haiku 5.5",
+    "GPT-6 Luna",
+    "Gemini 3.5 Flash-Lite",
+    "Google AI Overviews",
+    "Naver AI Briefing",
+    "Naver AI Tab"
+   ],
    "aliases": [
     {
      "name": "도미노 (피자 프랜차이즈)",
@@ -36593,6 +38179,28 @@
      "text": "맥도날드 · 감자튀김과 일부 대표 메뉴 선호 · 익숙한 맛과 간단한 한 끼",
      "score": 10
     }
+   ],
+   "topics": {
+    "sales": {
+     "q": "restaurant-brands-best-general-3",
+     "model": "Microsoft Copilot",
+     "week": "2026-11-08",
+     "text": "매출 1위는 맥도날드(매장 수는 400개뿐) 1"
+    },
+    "near": {
+     "q": "restaurant-brands-best-general-3",
+     "model": "Naver AI Briefing",
+     "week": "2026-10-25",
+     "text": "일부 AI 분석에서는 맥도날드가 규모와 접근성 면에서 기본값으로 호명되지만, 맛이나 품질 축에서는 경쟁사들과 서사를 나누고 있다는 분석이 있습니다."
+    }
+   },
+   "latest_models": [
+    "Claude Haiku 5.5",
+    "GPT-6 Luna",
+    "Gemini 3.5 Flash-Lite",
+    "Google AI Overviews",
+    "Naver AI Briefing",
+    "Naver AI Tab"
    ],
    "aliases": [],
    "match": "exact",
@@ -36871,6 +38479,15 @@
      "score": 10
     }
    ],
+   "topics": {},
+   "latest_models": [
+    "Claude Haiku 5.5",
+    "GPT-6 Luna",
+    "Gemini 3.5 Flash-Lite",
+    "Google AI Overviews",
+    "Naver AI Briefing",
+    "Naver AI Tab"
+   ],
    "aliases": [],
    "match": "alias",
    "flags": [],
@@ -37129,6 +38746,26 @@
      "score": 10
     }
    ],
+   "topics": {
+    "sales": {
+     "q": "restaurant-brands-best-general-5",
+     "model": "Microsoft Copilot",
+     "week": "2026-11-08",
+     "text": "마왕족발 — 가맹점 246개로 상위권이며 매출도 높은 편 2. 꾸준한 인기와 브랜드 인지도 강함."
+    },
+    "near": {
+     "q": "restaurant-brands-best-general-5",
+     "model": "Claude Haiku 5.5",
+     "week": "2026-10-25",
+     "text": "마왕족발: 가맹점 수 상위권(약 250~260개)에 꾸준히 이름이 오릅니다."
+    }
+   },
+   "latest_models": [
+    "Claude Haiku 5.5",
+    "Gemini 3.5 Flash-Lite",
+    "Google AI Overviews",
+    "Naver AI Briefing"
+   ],
    "aliases": [],
    "match": "exact",
    "flags": [],
@@ -37383,6 +39020,18 @@
      "score": 7
     }
    ],
+   "topics": {
+    "near": {
+     "q": "restaurant-brands-best-general-5",
+     "model": "Microsoft Copilot",
+     "week": "2026-11-15",
+     "text": "원할머니보쌈족발 (가맹점 299개, 2위) 1"
+    }
+   },
+   "latest_models": [
+    "GPT-6 Luna",
+    "Google AI Overviews"
+   ],
    "aliases": [
     {
      "name": "원할머니족발",
@@ -37627,6 +39276,38 @@
      "score": 6
     }
    ],
+   "topics": {
+    "own": {
+     "q": "restaurant-brands-best-general",
+     "model": "Naver AI Briefing",
+     "week": "2026-11-22",
+     "text": "폐업률이 낮은 순으로 평가했을 때 2024년 기준 1위는 60계치킨입니다."
+    },
+    "sales": {
+     "q": "restaurant-brands-best-general",
+     "model": "Google AI Overviews",
+     "week": "2026-11-01",
+     "text": "60계치킨 (매출 약 1,501억 ~ 1,642억 원대) - 신메뉴 흥행으로 상승세"
+    },
+    "near": {
+     "q": "restaurant-brands-best-general",
+     "model": "Google AI Mode",
+     "week": "2026-10-25",
+     "text": "처갓집양념치킨 및 60계치킨 : 처갓집양념치킨은 1,200개가 넘는 탄탄한 가맹점 수를, 60계치킨은 트렌디한 메뉴와 마케팅으로 높은 소비자 평판과 인기를 끌며 상위권을 형성하고 있습니다."
+    },
+    "quit": {
+     "q": "restaurant-brands-best-general",
+     "model": "Naver AI Briefing",
+     "week": "2026-11-29",
+     "text": "폐점률이 낮은 순으로 평가했을 때 2024년 기준 60계치킨이 1.6%로 가장 낮은 순위를 보였습니다."
+    }
+   },
+   "latest_models": [
+    "Claude Haiku 5.5",
+    "Gemini 3.5 Flash-Lite",
+    "Google AI Overviews",
+    "Naver AI Briefing"
+   ],
    "aliases": [],
    "match": "alias",
    "flags": [],
@@ -37839,6 +39520,26 @@
      "text": "7위: 노랑통닭 (매출액 약 1,100억 원대)",
      "score": 3
     }
+   ],
+   "topics": {
+    "sales": {
+     "q": "restaurant-brands-best-general",
+     "model": "Google AI Overviews",
+     "week": "2026-10-25",
+     "text": "7위: 노랑통닭 (매출액 약 1,100억 원대)"
+    },
+    "near": {
+     "q": "restaurant-brands-best-general",
+     "model": "Gemini 3.5 Flash-Lite",
+     "week": "2026-11-15",
+     "text": "노랑통닭 / 가마치통닭 등 (최근 점포 수가 가파르게 증가하는 추세)"
+    }
+   },
+   "latest_models": [
+    "Claude Haiku 5.5",
+    "GPT-6 Luna",
+    "Gemini 3.5 Flash-Lite",
+    "Google AI Overviews"
    ],
    "aliases": [],
    "match": "exact",
@@ -38056,6 +39757,12 @@
      "text": "5. 라화쿵푸 / 라쿵푸마라탕 (원조 격의 얼얼한 맛)",
      "score": 6
     }
+   ],
+   "topics": {},
+   "latest_models": [
+    "GPT-6 Luna",
+    "Gemini 3.5 Flash-Lite",
+    "Naver AI Briefing"
    ],
    "aliases": [],
    "match": "alias",
@@ -38281,6 +39988,10 @@
      "text": "하나만 고르라면: 혼밥·배달은 엽떡, 여럿이 매장에서 먹을 땐 두끼 추천! 매운맛 잘 먹는 편인지 알려주면 더 딱 맞게 골라줄게요.",
      "score": 7
     }
+   ],
+   "topics": {},
+   "latest_models": [
+    "Claude Haiku 5.5"
    ],
    "aliases": [],
    "match": "exact",
@@ -38540,6 +40251,19 @@
      "score": 10
     }
    ],
+   "topics": {
+    "cost": {
+     "q": "restaurant-brands-best-general-4",
+     "model": "Microsoft Copilot",
+     "week": "2026-11-15",
+     "text": "초기 비용·소규모 창업 → 우리할매떡볶이, 실속형 브랜드"
+    }
+   },
+   "latest_models": [
+    "Gemini 3.5 Flash-Lite",
+    "Google AI Overviews",
+    "Naver AI Briefing"
+   ],
    "aliases": [],
    "match": "exact",
    "flags": [
@@ -38785,6 +40509,20 @@
      "score": 7
     }
    ],
+   "topics": {
+    "sales": {
+     "q": "restaurant-brands-best-general-5",
+     "model": "Naver AI Briefing",
+     "week": "2026-11-22",
+     "text": "프랜차이즈 중에서는 더맛있는족발보쌈이 높은 연평균 매출을 기록하고 있으며, 귀한족발은 정갈한 한 상 차림으로 인기가 있습니다."
+    }
+   },
+   "latest_models": [
+    "Claude Haiku 5.5",
+    "Gemini 3.5 Flash-Lite",
+    "Google AI Overviews",
+    "Naver AI Briefing"
+   ],
    "aliases": [],
    "match": "exact",
    "flags": [],
@@ -39027,6 +40765,25 @@
      "score": 8
     }
    ],
+   "topics": {
+    "sales": {
+     "q": "restaurant-brands-best-general-6",
+     "model": "Claude Haiku 5.5",
+     "week": "2026-11-15",
+     "text": "마라공방: 월평균 매출이 높은 편이라는 자료가 있습니다."
+    },
+    "near": {
+     "q": "restaurant-brands-best-general-6",
+     "model": "Claude Haiku 5.5",
+     "week": "2026-11-08",
+     "text": "마라공방: 매출 기준 순위에서 상위권이었고, 가맹점당 월평균 매출이 높은 편으로 나왔습니다(월평균 매출 4,184만원/ 가맹점 69개). 커뮤니티에서도 맛있다는 평이 보입니다."
+    }
+   },
+   "latest_models": [
+    "GPT-6 Luna",
+    "Google AI Overviews",
+    "Naver AI Briefing"
+   ],
    "aliases": [],
    "match": "exact",
    "flags": [],
@@ -39256,6 +41013,24 @@
      "text": "평소 진하고 고소한 맛을 좋아하신다면 탕화쿵푸나 라홍방, 색다른 메뉴나 로제 등을 좋아하신다면 소림마라를 먼저 드셔보시는 것을 추천해 드립니다.",
      "score": 7
     }
+   ],
+   "topics": {
+    "sales": {
+     "q": "restaurant-brands-best-general-6",
+     "model": "Claude Haiku 5.5",
+     "week": "2026-11-29",
+     "text": "소림마라: 매출과 영업이익이 함께 늘고 있어서 마라탕 프랜차이즈 그룹 중 가장 안정적인 성장세를 보인다는 분석이 있습니다."
+    },
+    "help": {
+     "q": "restaurant-brands-best-general-6",
+     "model": "Naver AI Briefing",
+     "week": "2026-12-13",
+     "text": "소림마라 · 얼얼한 마라 본연의 향미 · 표준 매뉴얼 엄격 구축, 시그니처 메뉴 조합 우수"
+    }
+   },
+   "latest_models": [
+    "Claude Haiku 5.5",
+    "Naver AI Briefing"
    ],
    "aliases": [],
    "match": "exact",
@@ -39497,6 +41272,21 @@
      "text": "반올림피자샵 — 중저가지만 맛 평가가 높고 평균 매출도 매우 높음(564,650천원) 1.",
      "score": 9
     }
+   ],
+   "topics": {
+    "sales": {
+     "q": "restaurant-brands-best-general-2",
+     "model": "Microsoft Copilot",
+     "week": "2026-11-22",
+     "text": "반올림피자샵 — 중저가지만 맛 평가가 높고 평균 매출도 매우 높음(564,650천원) 1."
+    }
+   },
+   "latest_models": [
+    "Claude Haiku 5.5",
+    "GPT-6 Luna",
+    "Gemini 3.5 Flash-Lite",
+    "Google AI Overviews",
+    "Naver AI Briefing"
    ],
    "aliases": [],
    "match": "exact",
@@ -39747,6 +41537,19 @@
      "score": 7
     }
    ],
+   "topics": {
+    "near": {
+     "q": "restaurant-brands-best-general-4",
+     "model": "Microsoft Copilot",
+     "week": "2026-11-01",
+     "text": "배떡 – 418개 최근 가맹점 수는 감소 추세 1."
+    }
+   },
+   "latest_models": [
+    "GPT-6 Luna",
+    "Gemini 3.5 Flash-Lite",
+    "Google AI Overviews"
+   ],
    "aliases": [],
    "match": "exact",
    "flags": [],
@@ -39984,6 +41787,12 @@
      "text": "피자헛 (Pizza Hut): 두툼하고 기름 가득 바삭하게 구워낸 팬피자 계열에서 독보적인 맛을 자랑합니다.",
      "score": 10
     }
+   ],
+   "topics": {},
+   "latest_models": [
+    "Claude Haiku 5.5",
+    "Google AI Overviews",
+    "Naver AI Briefing"
    ],
    "aliases": [],
    "match": "exact",
@@ -40231,6 +42040,19 @@
      "score": 10
     }
    ],
+   "topics": {
+    "near": {
+     "q": "restaurant-brands-best-general-6",
+     "model": "Naver AI Briefing",
+     "week": "2026-12-13",
+     "text": "창업을 고려한다면, 탕화쿵푸마라탕은 업계 선두 주자이나 시장 포화도가 높고, 라홍방마라탕은 상대적으로 낮은 창업 문턱을 가집니다."
+    }
+   },
+   "latest_models": [
+    "Claude Haiku 5.5",
+    "Gemini 3.5 Flash-Lite",
+    "Google AI Overviews"
+   ],
    "aliases": [],
    "match": "exact",
    "flags": [],
@@ -40448,6 +42270,18 @@
      "text": "얇고 바삭한 도우가 좋다면: 피자알볼로가 얇은 크리스피 도우가 특징이라 느끼함이 적어요.",
      "score": 7
     }
+   ],
+   "topics": {
+    "sales": {
+     "q": "restaurant-brands-best-general-2",
+     "model": "Microsoft Copilot",
+     "week": "2026-11-22",
+     "text": "피자알볼로 — 수제 스타일·프리미엄 토핑으로 인기, 평균 매출도 상위권(415,768천원) 1."
+    }
+   },
+   "latest_models": [
+    "Google AI Overviews",
+    "Naver AI Briefing"
    ],
    "aliases": [],
    "match": "exact",
@@ -40670,6 +42504,11 @@
      "text": "슬로우캘리 · 신선한 해산물과 아보카도 조합이 강점 · 스파이시 연어 포케, 숯불 닭다리살 포케 · 양질의 지방과 단백질 구성이 뛰어나며, 현미밥 대신 케일 샐러드로 변경 가능",
      "score": 7
     }
+   ],
+   "topics": {},
+   "latest_models": [
+    "GPT-6 Luna",
+    "Gemini 3.5 Flash-Lite"
    ],
    "aliases": [],
    "match": "exact",
@@ -40932,6 +42771,13 @@
      "score": 7
     }
    ],
+   "topics": {},
+   "latest_models": [
+    "Claude Haiku 5.5",
+    "Gemini 3.5 Flash-Lite",
+    "Google AI Overviews",
+    "Naver AI Briefing"
+   ],
    "aliases": [],
    "match": "exact",
    "flags": [],
@@ -41166,6 +43012,11 @@
      "score": -3
     }
    ],
+   "topics": {},
+   "latest_models": [
+    "GPT-6 Luna",
+    "Google AI Overviews"
+   ],
    "aliases": [],
    "match": "exact",
    "flags": [],
@@ -41371,6 +43222,18 @@
      "score": 1
     }
    ],
+   "topics": {
+    "sales": {
+     "q": "restaurant-brands-best-general",
+     "model": "Google AI Overviews",
+     "week": "2026-10-25",
+     "text": "10위: 네네치킨 (매출액 약 920억 원대)"
+    }
+   },
+   "latest_models": [
+    "GPT-6 Luna",
+    "Gemini 3.5 Flash-Lite"
+   ],
    "aliases": [],
    "match": "exact",
    "flags": [],
@@ -41575,6 +43438,13 @@
      "text": "이 중 반올림·도미노·청년피자·서오릉피자는 맛 평가도 좋은 편입니다.",
      "score": 7
     }
+   ],
+   "topics": {},
+   "latest_models": [
+    "Claude Haiku 5.5",
+    "GPT-6 Luna",
+    "Gemini 3.5 Flash-Lite",
+    "Naver AI Briefing"
    ],
    "aliases": [],
    "match": "exact",
@@ -41798,6 +43668,19 @@
      "score": 7
     }
    ],
+   "topics": {
+    "sales": {
+     "q": "restaurant-brands-best-general-2",
+     "model": "Naver AI Briefing",
+     "week": "2026-12-20",
+     "text": "노모어피자는 특허받은 소금우유 도우를 차별점으로 내세우며, 높은 연평균 매출을 기록하는 것으로 알려져 있습니다."
+    }
+   },
+   "latest_models": [
+    "Gemini 3.5 Flash-Lite",
+    "Naver AI Briefing",
+    "Naver AI Tab"
+   ],
    "aliases": [],
    "match": "exact",
    "flags": [],
@@ -42011,6 +43894,30 @@
      "text": "더맛있는족발보쌈은 전국 가맹점 평균 연매출 10억을 기록하는 등 안정적인 운영을 자랑하는 브랜드입니다.",
      "score": 10
     }
+   ],
+   "topics": {
+    "sales": {
+     "q": "restaurant-brands-best-general-5",
+     "model": "Naver AI Briefing",
+     "week": "2026-11-22",
+     "text": "프랜차이즈 중에서는 더맛있는족발보쌈이 높은 연평균 매출을 기록하고 있으며, 귀한족발은 정갈한 한 상 차림으로 인기가 있습니다."
+    },
+    "cost": {
+     "q": "restaurant-brands-best-general-5",
+     "model": "Naver AI Briefing",
+     "week": "2026-12-13",
+     "text": "창업 비용: 창업 비용은 브랜드별로 차이가 있으며, 더맛있는족발보쌈은 83㎡(25평) 기준 약 1.4억 원 수준으로 언급됩니다."
+    },
+    "near": {
+     "q": "restaurant-brands-best-general-5",
+     "model": "Naver AI Briefing",
+     "week": "2026-12-13",
+     "text": "매출 및 규모: 더맛있는족발보쌈은 가맹점 평균 연매출이 높게 나타나며, 가장맛있는족발은 가맹점 수가 많은 편입니다."
+    }
+   },
+   "latest_models": [
+    "Claude Haiku 5.5",
+    "Naver AI Briefing"
    ],
    "aliases": [],
    "match": "exact",
@@ -42258,6 +44165,24 @@
      "score": 7
     }
    ],
+   "topics": {
+    "sales": {
+     "q": "restaurant-brands-best-general-8",
+     "model": "Claude Haiku 5.5",
+     "week": "2026-11-15",
+     "text": "프레퍼스 다이어트 푸드: 한 가맹점의 평균 매출이 가장 높은 축에 속하고, 면적당 매출도 상위권이라고 분석됩니다."
+    },
+    "cost": {
+     "q": "restaurant-brands-best-general-8",
+     "model": "Claude Haiku 5.5",
+     "week": "2026-12-20",
+     "text": "샐러디, 프레퍼스 다이어트 푸드, 훅트포켓 등 주요 브랜드의 가맹비는 약 1,000만원 수준으로 알려져 있습니다."
+    }
+   },
+   "latest_models": [
+    "Claude Haiku 5.5",
+    "Gemini 3.5 Flash-Lite"
+   ],
    "aliases": [
     {
      "name": "프레퍼스",
@@ -42478,6 +44403,18 @@
      "score": 7
     }
    ],
+   "topics": {
+    "near": {
+     "q": "restaurant-brands-best-general-2",
+     "model": "Microsoft Copilot",
+     "week": "2026-11-22",
+     "text": "피자마루 — 전국 가맹점 1위(603개), 저가형이지만 안정적인 맛으로 인기 1."
+    }
+   },
+   "latest_models": [
+    "Claude Haiku 5.5",
+    "Gemini 3.5 Flash-Lite"
+   ],
    "aliases": [],
    "match": "exact",
    "flags": [],
@@ -42691,6 +44628,30 @@
      "text": "9위 · 자담치킨 · 987억 원 · 천억 원대 미만",
      "score": 1
     }
+   ],
+   "topics": {
+    "own": {
+     "q": "restaurant-brands-best-general",
+     "model": "Naver AI Tab",
+     "week": "2026-11-08",
+     "text": "자담치킨도 신규 출점 증가와 함께 계약 종료와 명의 변경이 상당한 규모로 발생한다고 평가됐어요."
+    },
+    "sales": {
+     "q": "restaurant-brands-best-general",
+     "model": "Naver AI Tab",
+     "week": "2026-11-08",
+     "text": "예를 들어 교촌치킨은 가맹점 수가 정체된 상황에서도 본부 매출이 성장했지만, 자담치킨은 가맹점 수 증가와 본사 재무 기반이 종합 평가에서 함께 반영됐어요."
+    },
+    "near": {
+     "q": "restaurant-brands-best-general",
+     "model": "Naver AI Tab",
+     "week": "2026-11-01",
+     "text": "공동 46위 · 자담치킨 · K-Franchise Top 500 · 재무 안정성, 광고·홍보, 가맹점 수익성 등"
+    }
+   },
+   "latest_models": [
+    "Claude Haiku 5.5",
+    "Gemini 3.5 Flash-Lite"
    ],
    "aliases": [],
    "match": "exact",
@@ -42913,6 +44874,17 @@
      "text": "완미족발은 2021년 8월 1호점 이후 2024년 말 기준 160호점까지 개점했고, 족발과 함께 곁들임 반찬을 많이 내는 상차림이 특징입니다.",
      "score": 5
     }
+   ],
+   "topics": {
+    "sales": {
+     "q": "restaurant-brands-best-general-5",
+     "model": "Claude Haiku 5.5",
+     "week": "2026-12-13",
+     "text": "완미족발: 최근 한 주간 매출 상승률 1위를 기록했다는 보도가 있었습니다."
+    }
+   },
+   "latest_models": [
+    "Claude Haiku 5.5"
    ],
    "aliases": [],
    "match": "exact",
@@ -43140,6 +45112,10 @@
      "score": -5
     }
    ],
+   "topics": {},
+   "latest_models": [
+    "GPT-6 Luna"
+   ],
    "aliases": [],
    "match": "exact",
    "flags": [],
@@ -43346,6 +45322,8 @@
      "score": 7
     }
    ],
+   "topics": {},
+   "latest_models": [],
    "aliases": [],
    "match": "exact",
    "flags": [],
@@ -43555,6 +45533,17 @@
      "text": "족발신선생 — 화산석 화덕·술집 느낌 프랜차이즈",
      "score": 6
     }
+   ],
+   "topics": {
+    "sales": {
+     "q": "restaurant-brands-best-general-5",
+     "model": "Microsoft Copilot",
+     "week": "2026-11-22",
+     "text": "매출 상위 브랜드: 더맛있는족발보쌈·족발신선생·가장맛있는족발 1"
+    }
+   },
+   "latest_models": [
+    "Claude Haiku 5.5"
    ],
    "aliases": [],
    "match": "exact",
@@ -43770,6 +45759,10 @@
      "score": 4
     }
    ],
+   "topics": {},
+   "latest_models": [
+    "Claude Haiku 5.5"
+   ],
    "aliases": [],
    "match": "exact",
    "flags": [
@@ -43969,6 +45962,23 @@
      "text": "만족오향족발: 서울 시청역 본점에서 시작해 미쉐린 가이드에도 선정되었던 브랜드입니다.",
      "score": 4
     }
+   ],
+   "topics": {
+    "sales": {
+     "q": "restaurant-brands-best-general-5",
+     "model": "Claude Haiku 5.5",
+     "week": "2026-12-13",
+     "text": "만족오향족발: 매출 상위권에 있고, 소비자 평가에서도 높은 편입니다."
+    },
+    "near": {
+     "q": "restaurant-brands-best-general-5",
+     "model": "Claude Haiku 5.5",
+     "week": "2026-11-29",
+     "text": "만족오향족발은 가맹점 32개, 매출 상위권에 들었어요."
+    }
+   },
+   "latest_models": [
+    "Google AI Overviews"
    ],
    "aliases": [],
    "match": "exact",
@@ -44201,6 +46211,17 @@
      "score": 3
     }
    ],
+   "topics": {
+    "sales": {
+     "q": "restaurant-brands-best-general-4",
+     "model": "Microsoft Copilot",
+     "week": "2026-11-08",
+     "text": "죠스떡볶이 (가맹점 202개, 매출 19억 원) 1"
+    }
+   },
+   "latest_models": [
+    "Google AI Overviews"
+   ],
    "aliases": [],
    "match": "exact",
    "flags": [
@@ -44418,6 +46439,11 @@
      "score": -9
     }
    ],
+   "topics": {},
+   "latest_models": [
+    "Claude Haiku 5.5",
+    "Google AI Overviews"
+   ],
    "aliases": [],
    "match": "exact",
    "flags": [],
@@ -44628,6 +46654,8 @@
      "score": 7
     }
    ],
+   "topics": {},
+   "latest_models": [],
    "aliases": [],
    "match": "exact",
    "flags": [],
@@ -44838,6 +46866,8 @@
      "score": 0
     }
    ],
+   "topics": {},
+   "latest_models": [],
    "aliases": [],
    "match": "exact",
    "flags": [],
@@ -45048,6 +47078,18 @@
      "score": 7
     }
    ],
+   "topics": {
+    "sales": {
+     "q": "restaurant-brands-best-general-8",
+     "model": "Claude Haiku 5.5",
+     "week": "2026-12-20",
+     "text": "샐러리아는 면적 대비 효율성을 나타내는 ㎡당 매출액 기준에서 상위권에 오른 브랜드입니다."
+    }
+   },
+   "latest_models": [
+    "Claude Haiku 5.5",
+    "Naver AI Briefing"
+   ],
    "aliases": [],
    "match": "alias",
    "flags": [],
@@ -45250,6 +47292,10 @@
      "score": 0
     }
    ],
+   "topics": {},
+   "latest_models": [
+    "Claude Haiku 5.5"
+   ],
    "aliases": [],
    "match": "exact",
    "flags": [],
@@ -45438,6 +47484,23 @@
      "text": "포케(샐러드형 덮밥) 중심 브랜드로, 샐러드 3대장 분석에서 훅트포켓(약 4억8천만원)으로 높은 가맹점 매출을 기록했습니다.",
      "score": 4
     }
+   ],
+   "topics": {
+    "sales": {
+     "q": "restaurant-brands-best-general-8",
+     "model": "Claude Haiku 5.5",
+     "week": "2026-11-29",
+     "text": "훅트포켓: 훅트포켓(약 4억8천만원)으로 매출 2위권이며, 면적 대비 효율도 상위권이었습니다."
+    },
+    "cost": {
+     "q": "restaurant-brands-best-general-8",
+     "model": "Claude Haiku 5.5",
+     "week": "2026-12-20",
+     "text": "샐러디, 프레퍼스 다이어트 푸드, 훅트포켓 등 주요 브랜드의 가맹비는 약 1,000만원 수준으로 알려져 있습니다."
+    }
+   },
+   "latest_models": [
+    "Claude Haiku 5.5"
    ],
    "aliases": [
     {
@@ -45651,6 +47714,8 @@
      "score": 4
     }
    ],
+   "topics": {},
+   "latest_models": [],
    "aliases": [
     {
      "name": "케이에프시",
@@ -45886,6 +47951,15 @@
      "score": -3
     }
    ],
+   "topics": {
+    "near": {
+     "q": "restaurant-brands-best-general-4",
+     "model": "Microsoft Copilot",
+     "week": "2026-11-08",
+     "text": "삼첩분식 (가맹점 254개) 1"
+    }
+   },
+   "latest_models": [],
    "aliases": [],
    "match": "exact",
    "flags": [
@@ -46103,6 +48177,15 @@
      "score": 1
     }
    ],
+   "topics": {
+    "sales": {
+     "q": "restaurant-brands-best-general-4",
+     "model": "Microsoft Copilot",
+     "week": "2026-11-08",
+     "text": "응급실국물떡볶이 (가맹점 189개, 매출 45억 원대) 1"
+    }
+   },
+   "latest_models": [],
    "aliases": [],
    "match": "exact",
    "flags": [
@@ -46316,6 +48399,8 @@
      "score": 4
     }
    ],
+   "topics": {},
+   "latest_models": [],
    "aliases": [],
    "match": "exact",
    "flags": [
@@ -46512,6 +48597,8 @@
      "score": 4
     }
    ],
+   "topics": {},
+   "latest_models": [],
    "aliases": [],
    "match": "alias",
    "flags": [
@@ -46719,6 +48806,8 @@
      "score": 4
     }
    ],
+   "topics": {},
+   "latest_models": [],
    "aliases": [],
    "match": "exact",
    "flags": [],
@@ -46933,6 +49022,21 @@
      "score": 1
     }
    ],
+   "topics": {
+    "sales": {
+     "q": "restaurant-brands-best-general-4",
+     "model": "Claude Haiku 5.5",
+     "week": "2026-11-08",
+     "text": "2020년 자료에서는 연평균 매출이 적은 신참떡볶이와 감탄떡볶이는 초기부담금 또한 5000만원 이하로 적었다."
+    },
+    "cost": {
+     "q": "restaurant-brands-best-general-4",
+     "model": "Claude Haiku 5.5",
+     "week": "2026-12-13",
+     "text": "감탄떡볶이는 더본코리아 브랜드이며, 2022년 기준 전국 336개의 가맹점을 보유하고 있으며, 창업비용은 약 6,980만원입니다."
+    }
+   },
+   "latest_models": [],
    "aliases": [],
    "match": "exact",
    "flags": [],
@@ -47130,6 +49234,21 @@
      "score": -1
     }
    ],
+   "topics": {
+    "sales": {
+     "q": "restaurant-brands-best-general",
+     "model": "Google AI Mode",
+     "week": "2026-11-15",
+     "text": "면적당 매출 1위: 갓튀긴후라이드 (3.3m²당 약 353만 원 수준)"
+    },
+    "near": {
+     "q": "restaurant-brands-best-general",
+     "model": "Naver AI Tab",
+     "week": "2026-11-08",
+     "text": "특히 갓튀긴후라이드는 ‘100개 이상’이라는 범위로만 제시돼 있으므로, 정확한 점포 수까지 확정된 순위로 보기보다는 확인 가능한 자료 내에서의 비교로 보는 편이 안전해요."
+    }
+   },
+   "latest_models": [],
    "aliases": [],
    "match": "exact",
    "flags": [],
@@ -47328,6 +49447,23 @@
      "score": 7
     }
    ],
+   "topics": {
+    "sales": {
+     "q": "restaurant-brands-best-general-4",
+     "model": "Claude Haiku 5.5",
+     "week": "2026-12-20",
+     "text": "분식을품다: 가맹점 수는 13개로 적지만, 면적당 매출과 성장 추이가 뚜렷해 '고효율 소형 매장' 모델로 주목받고 있습니다."
+    },
+    "near": {
+     "q": "restaurant-brands-best-general-4",
+     "model": "Claude Haiku 5.5",
+     "week": "2026-11-22",
+     "text": "분식을품다: 가맹점 수는 13개로 적지만 면적당 매출과 성장 추이가 뚜렷해 고효율 소형 매장 모델로 주목받고 있습니다."
+    }
+   },
+   "latest_models": [
+    "Claude Haiku 5.5"
+   ],
    "aliases": [],
    "match": "exact",
    "flags": [],
@@ -47512,6 +49648,23 @@
      "text": "오떡 · 끌리는 매운맛과 개성을 강조, 소자본 창업 가능 · -",
      "score": 4
     }
+   ],
+   "topics": {
+    "cost": {
+     "q": "restaurant-brands-best-general-4",
+     "model": "Naver AI Briefing",
+     "week": "2026-12-06",
+     "text": "오떡 · 끌리는 매운맛과 개성을 살린 메뉴가 있으며, 소자본 창업이 가능합니다."
+    },
+    "supply": {
+     "q": "restaurant-brands-best-general-4",
+     "model": "Naver AI Briefing",
+     "week": "2026-11-08",
+     "text": "'오떡'은 낮은 가격으로 식자재를 공급하여 점주의 만족도가 높으며, 소자본 창업도 가능합니다."
+    }
+   },
+   "latest_models": [
+    "Naver AI Briefing"
    ],
    "aliases": [],
    "match": "exact",
@@ -47703,6 +49856,8 @@
      "score": 7
     }
    ],
+   "topics": {},
+   "latest_models": [],
    "aliases": [],
    "match": "exact",
    "flags": [
@@ -47920,6 +50075,11 @@
      "score": 4
     }
    ],
+   "topics": {},
+   "latest_models": [
+    "Claude Haiku 5.5",
+    "Google AI Overviews"
+   ],
    "aliases": [],
    "match": "exact",
    "flags": [
@@ -48120,6 +50280,8 @@
      "score": -3
     }
    ],
+   "topics": {},
+   "latest_models": [],
    "aliases": [],
    "match": "exact",
    "flags": [],
@@ -48320,6 +50482,10 @@
      "text": "고피자 : 1인 피자 포맷으로 혼자 먹거나 가볍게 한 끼 해결하기 좋습니다.",
      "score": 4
     }
+   ],
+   "topics": {},
+   "latest_models": [
+    "Google AI Overviews"
    ],
    "aliases": [],
    "match": "exact",
@@ -48527,6 +50693,8 @@
      "score": 1
     }
    ],
+   "topics": {},
+   "latest_models": [],
    "aliases": [],
    "match": "exact",
    "flags": [],
@@ -48717,6 +50885,10 @@
      "text": "3. 다복향마라탕 / 라홍방마라탕 / 마라공방",
      "score": 0
     }
+   ],
+   "topics": {},
+   "latest_models": [
+    "Claude Haiku 5.5"
    ],
    "aliases": [],
    "match": "exact",
@@ -48910,6 +51082,10 @@
      "text": "미스터 피자: 새우 종류와 파인애플 피자를 선호한다는 의견이 있습니다.",
      "score": 7
     }
+   ],
+   "topics": {},
+   "latest_models": [
+    "Naver AI Briefing"
    ],
    "aliases": [],
    "match": "exact",
@@ -49108,6 +51284,10 @@
      "score": -3
     }
    ],
+   "topics": {},
+   "latest_models": [
+    "Gemini 3.5 Flash-Lite"
+   ],
    "aliases": [],
    "match": "exact",
    "flags": [],
@@ -49305,6 +51485,17 @@
      "score": -5
     }
    ],
+   "topics": {
+    "sales": {
+     "q": "restaurant-brands-best-general",
+     "model": "Naver AI Tab",
+     "week": "2026-10-25",
+     "text": "2026년 공정거래위원회 공시 자료 기준 전체 프랜차이즈 순위는 비비큐 1위이며, 가맹점 평균 매출은 교촌치킨, 비에이치씨, 다사랑 순입니다."
+    }
+   },
+   "latest_models": [
+    "Gemini 3.5 Flash-Lite"
+   ],
    "aliases": [],
    "match": "exact",
    "flags": [],
@@ -49497,6 +51688,10 @@
      "text": "떡참 · 마라떡볶이 등 신메뉴를 개발하며, 1인분 5,800원대 판매 · 마라떡볶이, 마라로제떡볶이 등",
      "score": 1
     }
+   ],
+   "topics": {},
+   "latest_models": [
+    "Claude Haiku 5.5"
    ],
    "aliases": [
     {
@@ -49717,6 +51912,8 @@
      "score": 4
     }
    ],
+   "topics": {},
+   "latest_models": [],
    "aliases": [],
    "match": "exact",
    "flags": [],
@@ -49910,6 +52107,8 @@
      "score": -3
     }
    ],
+   "topics": {},
+   "latest_models": [],
    "aliases": [],
    "match": "exact",
    "flags": [
@@ -50106,6 +52305,8 @@
      "score": 4
     }
    ],
+   "topics": {},
+   "latest_models": [],
    "aliases": [],
    "match": "exact",
    "flags": [
@@ -50318,6 +52519,8 @@
      "score": 1
     }
    ],
+   "topics": {},
+   "latest_models": [],
    "aliases": [],
    "match": "exact",
    "flags": [
@@ -50508,6 +52711,8 @@
      "score": 1
     }
    ],
+   "topics": {},
+   "latest_models": [],
    "aliases": [],
    "match": "exact",
    "flags": [
@@ -50724,6 +52929,8 @@
      "score": -8
     }
    ],
+   "topics": {},
+   "latest_models": [],
    "aliases": [],
    "match": "exact",
    "flags": [
@@ -50917,6 +53124,8 @@
      "score": -3
     }
    ],
+   "topics": {},
+   "latest_models": [],
    "aliases": [
     {
      "name": "걸작떡볶이",
@@ -51121,6 +53330,8 @@
      "score": 1
     }
    ],
+   "topics": {},
+   "latest_models": [],
    "aliases": [],
    "match": "exact",
    "flags": [
@@ -51335,6 +53546,17 @@
      "score": -3
     }
    ],
+   "topics": {
+    "cost": {
+     "q": "restaurant-brands-best-general-4",
+     "model": "Naver AI Tab",
+     "week": "2026-10-25",
+     "text": "소자본 창업을 고려한다면 로열티 면제와 간소화된 조리 체계를 내세운 달떡볶이도 비교할 만하지만, 실제 투자비와 수익성은 본사에서 확인하는 편이 좋습니다."
+    }
+   },
+   "latest_models": [
+    "Claude Haiku 5.5"
+   ],
    "aliases": [],
    "match": "exact",
    "flags": [],
@@ -51543,6 +53765,10 @@
      "score": -3
     }
    ],
+   "topics": {},
+   "latest_models": [
+    "Google AI Overviews"
+   ],
    "aliases": [],
    "match": "exact",
    "flags": [],
@@ -51725,6 +53951,21 @@
      "score": -1
     }
    ],
+   "topics": {
+    "own": {
+     "q": "restaurant-brands-best-general-4",
+     "model": "Claude Haiku 5.5",
+     "week": "2026-11-15",
+     "text": "마몽로제떡볶이: 가맹비 500만원, 총 창업비용 2,200만원, 가맹점 37개, 폐업률 24.49%로 정리된 자료가 있습니다."
+    },
+    "cost": {
+     "q": "restaurant-brands-best-general-4",
+     "model": "Claude Haiku 5.5",
+     "week": "2026-11-01",
+     "text": "마몽로제떡볶이: 2026년 자료 기준 총 투자비용이 약 3,050만 원으로 낮은 편에 속합니다."
+    }
+   },
+   "latest_models": [],
    "aliases": [],
    "match": "exact",
    "flags": [
@@ -51918,6 +54159,8 @@
      "score": -3
     }
    ],
+   "topics": {},
+   "latest_models": [],
    "aliases": [],
    "match": "alias",
    "flags": [],
@@ -52104,6 +54347,21 @@
      "score": 10
     }
    ],
+   "topics": {
+    "sales": {
+     "q": "restaurant-brands-best-general-4",
+     "model": "Claude Haiku 5.5",
+     "week": "2026-11-22",
+     "text": "최배달떡순티: 가맹점 수를 안정적으로 유지하면서 면적당 매출이 꾸준히 상승하는 흐름을 보였다고 합니다."
+    },
+    "near": {
+     "q": "restaurant-brands-best-general-4",
+     "model": "Claude Haiku 5.5",
+     "week": "2026-11-08",
+     "text": "최배달떡순티는 가맹점 수를 안정적으로 유지하면서 면적당 매출이 꾸준히 상승하는 흐름을 보였다."
+    }
+   },
+   "latest_models": [],
    "aliases": [],
    "match": "alias",
    "flags": [],
@@ -52278,6 +54536,8 @@
      "score": 1
     }
    ],
+   "topics": {},
+   "latest_models": [],
    "aliases": [],
    "match": "exact",
    "flags": [
@@ -52461,6 +54721,21 @@
      "score": 6
     }
    ],
+   "topics": {
+    "sales": {
+     "q": "restaurant-brands-best-general-2",
+     "model": "Microsoft Copilot",
+     "week": "2026-11-08",
+     "text": "핏제리아오 — 매장 수는 적지만 평균 매출 4억 9천만 원으로 고품질 브랜드 1."
+    },
+    "near": {
+     "q": "restaurant-brands-best-general-2",
+     "model": "Microsoft Copilot",
+     "week": "2026-11-01",
+     "text": "핏제리아오·아메리칸피자: 매장 수는 적지만 고단가·고품질 전략으로 높은 만족도 1"
+    }
+   },
+   "latest_models": [],
    "aliases": [],
    "match": "exact",
    "flags": [
@@ -52639,6 +54914,15 @@
      "score": 4
     }
    ],
+   "topics": {
+    "cost": {
+     "q": "restaurant-brands-best-general-4",
+     "model": "Claude Haiku 5.5",
+     "week": "2026-11-29",
+     "text": "국대떡볶이: 창업 비용 7,112만원, 가맹점 수 18개로, 중견 브랜드 중 상대적으로 소규모입니다."
+    }
+   },
+   "latest_models": [],
    "aliases": [],
    "match": "exact",
    "flags": [
@@ -52830,6 +55114,8 @@
      "score": 7
     }
    ],
+   "topics": {},
+   "latest_models": [],
    "aliases": [],
    "match": "exact",
    "flags": [],
@@ -53004,6 +55290,17 @@
      "text": "미친피자 시그니처는 불고기와 치즈 맛이 풍부하다는 후기가 있어요.",
      "score": 7
     }
+   ],
+   "topics": {
+    "sales": {
+     "q": "restaurant-brands-best-general-2",
+     "model": "Claude Haiku 5.5",
+     "week": "2026-12-20",
+     "text": "라오니피자는 창업 비용이 낮은 브랜드로 소개되고 있고, 미친피자는 매장당 월평균 매출이 높은 편으로 나옵니다."
+    }
+   },
+   "latest_models": [
+    "Claude Haiku 5.5"
    ],
    "aliases": [],
    "match": "exact",
@@ -53192,6 +55489,8 @@
      "score": -3
     }
    ],
+   "topics": {},
+   "latest_models": [],
    "aliases": [],
    "match": "exact",
    "flags": [
@@ -53389,6 +55688,8 @@
      "score": 10
     }
    ],
+   "topics": {},
+   "latest_models": [],
    "aliases": [],
    "match": "exact",
    "flags": [],
@@ -53573,6 +55874,8 @@
      "score": 1
     }
    ],
+   "topics": {},
+   "latest_models": [],
    "aliases": [],
    "match": "exact",
    "flags": [],
@@ -53746,6 +56049,8 @@
      "score": -3
     }
    ],
+   "topics": {},
+   "latest_models": [],
    "aliases": [],
    "match": "exact",
    "flags": [
@@ -53928,6 +56233,15 @@
      "score": 4
     }
    ],
+   "topics": {
+    "sales": {
+     "q": "restaurant-brands-best-general-3",
+     "model": "Microsoft Copilot",
+     "week": "2026-11-22",
+     "text": "수제버거 느낌 최고급 맛 · 에그셀런트 · 평균 매출 1위, 고급 재료 1"
+    }
+   },
+   "latest_models": [],
    "aliases": [],
    "match": "exact",
    "flags": [
@@ -54106,6 +56420,8 @@
      "score": 4
     }
    ],
+   "topics": {},
+   "latest_models": [],
    "aliases": [],
    "match": "alias",
    "flags": [],
@@ -54294,6 +56610,15 @@
      "score": 7
     }
    ],
+   "topics": {
+    "help": {
+     "q": "restaurant-brands-best-general-5",
+     "model": "Naver AI Tab",
+     "week": "2026-10-25",
+     "text": "지환이네왕족발 본점은 단체 이용이 가능하고, 착한보쌈&족발 동암본점은 지역화폐 결제를 지원한다고 안내돼 있습니다."
+    }
+   },
+   "latest_models": [],
    "aliases": [],
    "match": "exact",
    "flags": [
@@ -54482,6 +56807,10 @@
      "score": -5
     }
    ],
+   "topics": {},
+   "latest_models": [
+    "Gemini 3.5 Flash-Lite"
+   ],
    "aliases": [],
    "match": "exact",
    "flags": [],
@@ -54657,6 +56986,8 @@
      "score": 7
     }
    ],
+   "topics": {},
+   "latest_models": [],
    "aliases": [],
    "match": "alias",
    "flags": [
@@ -54831,6 +57162,8 @@
      "score": -3
     }
    ],
+   "topics": {},
+   "latest_models": [],
    "aliases": [],
    "match": "exact",
    "flags": [
@@ -55023,6 +57356,10 @@
      "score": 3
     }
    ],
+   "topics": {},
+   "latest_models": [
+    "Google AI Overviews"
+   ],
    "aliases": [],
    "match": "exact",
    "flags": [],
@@ -55173,6 +57510,8 @@
      "score": -3
     }
    ],
+   "topics": {},
+   "latest_models": [],
    "aliases": [],
    "match": "exact",
    "flags": [
@@ -55329,6 +57668,8 @@
      "score": 7
     }
    ],
+   "topics": {},
+   "latest_models": [],
    "aliases": [],
    "match": "exact",
    "flags": [],
@@ -55492,6 +57833,8 @@
      "score": 7
     }
    ],
+   "topics": {},
+   "latest_models": [],
    "aliases": [],
    "match": "exact",
    "flags": [
@@ -55658,6 +58001,15 @@
      "score": 7
     }
    ],
+   "topics": {
+    "cost": {
+     "q": "restaurant-brands-best-general-4",
+     "model": "Claude Haiku 5.5",
+     "week": "2026-12-06",
+     "text": "4. 떡볶당, 맛자랑떡볶이: 소자본 옵션"
+    }
+   },
+   "latest_models": [],
    "aliases": [],
    "match": "exact",
    "flags": [
@@ -55833,6 +58185,8 @@
      "score": 10
     }
    ],
+   "topics": {},
+   "latest_models": [],
    "aliases": [],
    "match": "exact",
    "flags": [
@@ -56004,6 +58358,15 @@
      "score": -4
     }
    ],
+   "topics": {
+    "sales": {
+     "q": "restaurant-brands-best-general",
+     "model": "Naver AI Tab",
+     "week": "2026-12-06",
+     "text": "2024년 가맹본부 매출액 기준으로는 또래오래가 7,407.2억 원으로 1위였고, bhc는 5,127.4억 원, BBQ는 5,031.8억 원이었습니다."
+    }
+   },
+   "latest_models": [],
    "aliases": [],
    "match": "exact",
    "flags": [],
@@ -56148,6 +58511,8 @@
      "score": 7
     }
    ],
+   "topics": {},
+   "latest_models": [],
    "aliases": [],
    "match": "exact",
    "flags": [],
@@ -56301,6 +58666,17 @@
      "score": 10
     }
    ],
+   "topics": {
+    "sales": {
+     "q": "restaurant-brands-best-general-2",
+     "model": "Claude Haiku 5.5",
+     "week": "2026-12-20",
+     "text": "라오니피자는 창업 비용이 낮은 브랜드로 소개되고 있고, 미친피자는 매장당 월평균 매출이 높은 편으로 나옵니다."
+    }
+   },
+   "latest_models": [
+    "Claude Haiku 5.5"
+   ],
    "aliases": [],
    "match": "exact",
    "flags": [],
@@ -56446,6 +58822,8 @@
      "score": 7
     }
    ],
+   "topics": {},
+   "latest_models": [],
    "aliases": [],
    "match": "exact",
    "flags": [
@@ -56618,6 +58996,15 @@
      "score": 3
     }
    ],
+   "topics": {
+    "sales": {
+     "q": "restaurant-brands-best-general-2",
+     "model": "Microsoft Copilot",
+     "week": "2026-10-25",
+     "text": "리골레토 시카고피자 — 시카고 딥디시 스타일, 평균 매출 상위권 1."
+    }
+   },
+   "latest_models": [],
    "aliases": [],
    "match": "exact",
    "flags": [
@@ -56785,6 +59172,8 @@
      "score": 4
     }
    ],
+   "topics": {},
+   "latest_models": [],
    "aliases": [],
    "match": "exact",
    "flags": [
@@ -56942,6 +59331,8 @@
      "score": 7
     }
    ],
+   "topics": {},
+   "latest_models": [],
    "aliases": [],
    "match": "exact",
    "flags": [
@@ -57117,6 +59508,8 @@
      "score": 1
     }
    ],
+   "topics": {},
+   "latest_models": [],
    "aliases": [],
    "match": "exact",
    "flags": [
@@ -57306,6 +59699,15 @@
      "score": 4
     }
    ],
+   "topics": {
+    "cost": {
+     "q": "restaurant-brands-best-general-4",
+     "model": "Claude Haiku 5.5",
+     "week": "2026-12-06",
+     "text": "4. 떡볶당, 맛자랑떡볶이: 소자본 옵션"
+    }
+   },
+   "latest_models": [],
    "aliases": [],
    "match": "exact",
    "flags": [],
@@ -57474,6 +59876,8 @@
      "score": 7
     }
    ],
+   "topics": {},
+   "latest_models": [],
    "aliases": [],
    "match": "exact",
    "flags": [
@@ -57647,6 +60051,15 @@
      "score": 3
     }
    ],
+   "topics": {
+    "sales": {
+     "q": "restaurant-brands-best-general-3",
+     "model": "Microsoft Copilot",
+     "week": "2026-10-25",
+     "text": "프리미엄 수제버거 인기 증가 — 버거스올마이티·회기버거 등 고급형 매출 상승 1."
+    }
+   },
+   "latest_models": [],
    "aliases": [],
    "match": "exact",
    "flags": [
@@ -57824,6 +60237,8 @@
      "score": 10
     }
    ],
+   "topics": {},
+   "latest_models": [],
    "aliases": [],
    "match": "exact",
    "flags": [],
@@ -57997,6 +60412,8 @@
      "score": 1
     }
    ],
+   "topics": {},
+   "latest_models": [],
    "aliases": [],
    "match": "exact",
    "flags": [],
@@ -58146,6 +60563,8 @@
      "score": 1
     }
    ],
+   "topics": {},
+   "latest_models": [],
    "aliases": [],
    "match": "exact",
    "flags": [],
@@ -58295,6 +60714,8 @@
      "score": -3
     }
    ],
+   "topics": {},
+   "latest_models": [],
    "aliases": [],
    "match": "exact",
    "flags": [],
@@ -58468,6 +60889,8 @@
      "score": 6
     }
    ],
+   "topics": {},
+   "latest_models": [],
    "aliases": [],
    "match": "exact",
    "flags": [],
@@ -58632,6 +61055,8 @@
      "score": 7
     }
    ],
+   "topics": {},
+   "latest_models": [],
    "aliases": [],
    "match": "exact",
    "flags": [],
@@ -58800,6 +61225,8 @@
      "score": -9
     }
    ],
+   "topics": {},
+   "latest_models": [],
    "aliases": [],
    "match": "exact",
    "flags": [],
@@ -58938,6 +61365,15 @@
      "score": 2
     }
    ],
+   "topics": {
+    "cost": {
+     "q": "restaurant-brands-best-general-5",
+     "model": "Claude Haiku 5.5",
+     "week": "2026-12-13",
+     "text": "시민족발보쌈: 투자비용이 낮은 브랜드 순위 1위였습니다."
+    }
+   },
+   "latest_models": [],
    "aliases": [],
    "match": "exact",
    "flags": [
@@ -59104,6 +61540,15 @@
      "score": 1
     }
    ],
+   "topics": {
+    "sales": {
+     "q": "restaurant-brands-best-general-4",
+     "model": "Claude Haiku 5.5",
+     "week": "2026-11-08",
+     "text": "2020년 자료에서는 연평균 매출이 적은 신참떡볶이와 감탄떡볶이는 초기부담금 또한 5000만원 이하로 적었다."
+    }
+   },
+   "latest_models": [],
    "aliases": [],
    "match": "exact",
    "flags": [
@@ -59265,6 +61710,15 @@
      "score": 3
     }
    ],
+   "topics": {
+    "sales": {
+     "q": "restaurant-brands-best-general-2",
+     "model": "Microsoft Copilot",
+     "week": "2026-10-25",
+     "text": "아메리칸피자 — 평균 매출 상위권, 고단가·고품질 스타일 1."
+    }
+   },
+   "latest_models": [],
    "aliases": [],
    "match": "exact",
    "flags": [],
@@ -59429,6 +61883,8 @@
      "score": -3
     }
    ],
+   "topics": {},
+   "latest_models": [],
    "aliases": [],
    "match": "exact",
    "flags": [],
@@ -59589,6 +62045,8 @@
      "score": 0
     }
    ],
+   "topics": {},
+   "latest_models": [],
    "aliases": [],
    "match": "exact",
    "flags": [
@@ -59747,6 +62205,8 @@
      "score": 6
     }
    ],
+   "topics": {},
+   "latest_models": [],
    "aliases": [],
    "match": "exact",
    "flags": [
@@ -59892,6 +62352,8 @@
      "score": 1
     }
    ],
+   "topics": {},
+   "latest_models": [],
    "aliases": [],
    "match": "exact",
    "flags": [],
@@ -60041,6 +62503,15 @@
      "score": 7
     }
    ],
+   "topics": {
+    "supply": {
+     "q": "restaurant-brands-best-general-4",
+     "model": "Naver AI Tab",
+     "week": "2026-11-01",
+     "text": "올떡은 소스 선택과 토핑 관리를 결합한 형태로 운영되며, 가맹 조건에는 교육비 할인과 로열티 한시 면제 등이 제시됐습니다."
+    }
+   },
+   "latest_models": [],
    "aliases": [],
    "match": "exact",
    "flags": [],
@@ -60209,6 +62680,8 @@
      "score": -1
     }
    ],
+   "topics": {},
+   "latest_models": [],
    "aliases": [],
    "match": "exact",
    "flags": [],
@@ -60358,6 +62831,15 @@
      "score": -1
     }
    ],
+   "topics": {
+    "sales": {
+     "q": "restaurant-brands-best-general-5",
+     "model": "Claude Haiku 5.5",
+     "week": "2026-10-25",
+     "text": "청담족발: 2026년 외식 프랜차이즈 평균 매출 순위에 올랐지만, 가맹점은 24개로 적은 편입니다."
+    }
+   },
+   "latest_models": [],
    "aliases": [],
    "match": "exact",
    "flags": [],
@@ -60508,6 +62990,8 @@
      "score": 0
     }
    ],
+   "topics": {},
+   "latest_models": [],
    "aliases": [],
    "match": "exact",
    "flags": [
@@ -60679,6 +63163,10 @@
      "score": 4
     }
    ],
+   "topics": {},
+   "latest_models": [
+    "Google AI Overviews"
+   ],
    "aliases": [],
    "match": "alias",
    "flags": [],
@@ -60829,6 +63317,8 @@
      "score": 1
     }
    ],
+   "topics": {},
+   "latest_models": [],
    "aliases": [],
    "match": "exact",
    "flags": [
@@ -61008,6 +63498,8 @@
      "score": -3
     }
    ],
+   "topics": {},
+   "latest_models": [],
    "aliases": [],
    "match": "exact",
    "flags": [],
@@ -61172,6 +63664,8 @@
      "score": 4
     }
    ],
+   "topics": {},
+   "latest_models": [],
    "aliases": [],
    "match": "exact",
    "flags": [
@@ -61340,6 +63834,8 @@
      "score": 7
     }
    ],
+   "topics": {},
+   "latest_models": [],
    "aliases": [],
    "match": "exact",
    "flags": [
@@ -61518,6 +64014,8 @@
      "score": 2
     }
    ],
+   "topics": {},
+   "latest_models": [],
    "aliases": [],
    "match": "exact",
    "flags": [],
@@ -61662,6 +64160,8 @@
      "score": 10
     }
    ],
+   "topics": {},
+   "latest_models": [],
    "aliases": [],
    "match": "exact",
    "flags": [

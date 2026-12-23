@@ -296,6 +296,31 @@ def sentences(text, count=False):
                 yield part
 
 
+# 장부의 질문마다 놓을 AI 문장. 질문 id → 그 이야기를 한 문장인지 보는 식
+TOPICS = {
+    "own": re.compile(r"명의\s*변경|양도|양수|폐점률|폐업률|계약\s*유지율|생존율"),
+    "quit": re.compile(r"폐점|폐업|계약\s*(?:해지|종료)|생존율"),
+    "sales": re.compile(r"매출"),
+    "cost": re.compile(r"창업\s*비|투자\s*비|부담금|초기\s*비용|가맹비|가맹금|소자본|소액|창업\s*자금|인테리어"),
+    "near": re.compile(r"매장\s*수|가맹점\s*(?:수|\d)|점포\s*수|출점|전국\s*\d|개\s*(?:이상의\s*)?(?:매장|점포)|포화|경쟁(?!력)"),
+    "supply": re.compile(r"차액\s*가맹금|필수\s*품목|물류|원재료|식자재|로열티|대량\s*구매"),
+    "refee": re.compile(r"가맹비|가맹금|교육비|로열티|양도"),
+    "help": re.compile(r"본사\s*(?:의\s*)?(?:지원|교육|관리)|교육|지원|매뉴얼|운영\s*시스템"),
+}
+TOPIC_ORDER = ("own", "sales", "cost", "supply", "near", "quit", "refee", "help")
+
+
+def topic_said(rows):
+    """질문마다 AI 문장 하나. rows: [(창업 질문인가, 점수, 문장 자료)]. 앞 질문에 쓴 문장은 되풀이하지 않는다. 맞는 문장이 없는 질문은 뺀다."""
+    out, used = {}, set()
+    for t in TOPIC_ORDER:
+        ok = [r for r in rows if TOPICS[t].search(r[2]["text"]) and r[2]["text"] not in used and r[2]["text"].count(" · ") <= 3 and not re.search(r"아래 \d", r[2]["text"])]
+        if ok:
+            out[t] = max(ok, key=lambda r: (r[0], r[1], r[2]["week"], r[2]["text"]))[2]
+            used.add(out[t]["text"])
+    return out
+
+
 def under_heads(text):
     """(문장, 그 문장이 딸린 제목 줄들) 목록. 가까운 제목이 앞이다. 제목은 # 줄과, 더 안쪽에 딸린 줄이 있는 목록 줄이다.
     "- 메가MGC커피 / 컴포즈커피" 아래에 "  - 폐점률 1%대 유지"가 오는 답에서 이름과 말을 잇는 데 쓴다."""
@@ -559,7 +584,7 @@ def main():
                 quotes.append({"model": a["model"], "week": a["week"], "text": lines[0][:240], "money": bool(MONEY.search(lines[0][:240]))})
 
         # 권한 까닭이 담긴 문장. 창업 질문 답을 먼저 쓰고, 없으면 소비자 질문 답에서 고른다.
-        said = []
+        said, pool = [], []
         for a in mine:
             names = [n for n in b["names"] if n in a["names"]] + SAY_AS.get(rep, [])
             others_in = [bare(n) for n in a["names"] if n not in b["names"]]
@@ -568,6 +593,8 @@ def main():
                 if len(t) > 220 or not any(n in t or bare(n) in bare(t) for n in names):
                     continue
                 sc = said_score(t, 1 + sum(o in bare(t) for o in others_in if len(o) > 1), min(bare(t).find(bare(n)) % 999 for n in names))
+                if sum(o in bare(t) for o in others_in if len(o) > 1) <= 2:
+                    pool.append((a["q"] == STARTUP_Q, sc, {"q": a["q"], "model": a["model"], "week": a["week"], "text": t}))
                 if best is None or sc > best[0]:
                     best = (sc, t)
             if best:
@@ -603,7 +630,7 @@ def main():
             "cost": None if not c else {"join": c["jngBzmnJngAmt"], "edu": c["jngBzmnEduAmt"], "deposit": c["jngBzmnAssrncAmt"], "etc": c["jngBzmnEtcAmt"], "total": c["smtnAmt"]},
             "quotes": sorted(quotes, key=lambda x: (not x["money"], x["week"]))[:4], "quotes_total": len(quotes),
             # 아래는 추가 필드
-            "said": said,
+            "said": said, "topics": topic_said(pool), "latest_models": sorted({a["model"] for a in mine if a["week"] == weeks[-1]}),
             "aliases": others, "match": "alias" if rep in ALIAS else "exact",
             "flags": flags, "needs_check": any(f["level"] == "check" for f in flags),
             "by_model": {m: {"startup": sum(a["model"] == m and a["q"] == STARTUP_Q for a in mine), "all": sum(a["model"] == m for a in mine)} for m in sorted({a["model"] for a in mine})},
@@ -835,7 +862,11 @@ def main():
         if t:
             near.append({"model": a["model"], "week": a["week"], "text": t})
     facts["owner_advice"] = {"answers": n_ans, "ask": len(ask), "ask_rows": ask, "list": len(near), "list_rows": near,
-                             "by_model": [{"model": m, "answers": sum(a["model"] == m for a in startup), "ask": sum(x["model"] == m for x in ask)} for m in m_names]}
+                             "by_model": [{"model": m, "answers": sum(a["model"] == m for a in startup), "ask": sum(x["model"] == m for x in ask)} for m in m_names],
+                             # AI마다 주별로: 답이 없으면 "", 답했으면 none / ask(점주에게 물어보라) / list(번호가 적힌 문서를 말함)
+                             "grid": [{"model": m, "weeks": ["" if (m, w) not in by_cell else "list" if (m, w) in {(x["model"], x["week"]) for x in near} else "ask" if (m, w) in {(x["model"], x["week"]) for x in ask} else "none" for w in weeks]} for m in m_names]}
+    facts["topics"] = {t: sum(any(rx.search(s) for s in sentences(a["text"], True)) for a in startup) for t, rx in TOPICS.items()}  # 창업 답 가운데 그 이야기를 한 답의 수
+    facts["latest_models"] = sorted({a["model"] for a in answers if a["week"] == weeks[-1]})
     # (9-3) 답이 단 출처 가운데 GenRank 주소. AI가 AI 답을 모은 순위를 근거로 든 답이다
     loop = [a for a in answers if any(is_genrank(c["url"]) for c in a["cites"])]
     facts["genrank_cited"] = {

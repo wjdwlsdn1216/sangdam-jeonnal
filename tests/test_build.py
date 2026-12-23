@@ -16,7 +16,7 @@ import site_core  # noqa: E402
 
 def brand(**change):
     cost = {"join": 5000, "edu": 1000, "deposit": 2000, "etc": 72000, "total": 80000}
-    base = {"slug": "가나", "name": "가나", "sector": "커피", "startup": 3, "stores": 100, "new": 5, "end": 0, "cancel": 0, "chg": 0, "sales": 300000, "cost": cost, "flags": [], "said": []}
+    base = {"slug": "가나", "name": "가나", "sector": "커피", "startup": 3, "stores": 100, "new": 5, "end": 0, "cancel": 0, "chg": 0, "sales": 300000, "cost": cost, "flags": [], "said": [], "mentions": 3}
     return {**base, **change}
 
 
@@ -210,6 +210,31 @@ class LeadQuote(unittest.TestCase):
         by = {b["name"]: b for b in site_core.load()["brands"]}
         self.assertEqual(build_site.low_close(by["왓더버거"]), [])
         self.assertNotIn(" · ", build_site.lead_said(by["메가커피"])["text"])
+
+
+class LedgerAi(unittest.TestCase):
+    """장부의 질문마다 놓는 AI 문장."""
+
+    def test_topic_picks_startup_first_and_never_repeats(self):
+        x = lambda text, week="2026-12-20": {"q": "q", "model": "가", "week": week, "text": text}
+        both, sales, other = x("가나는 매출이 높고 폐점률이 낮습니다."), x("가나의 매출은 안정적입니다."), x("가나의 매출이 가장 높습니다.")
+        got = build_data.topic_said([(True, 5, both), (True, 1, sales), (False, 9, other)])
+        self.assertEqual(got["own"], both)
+        self.assertEqual(got["sales"], sales)  # 점수가 낮아도 창업 질문의 답이 먼저, 이미 쓴 문장은 뺀다
+        self.assertNotIn("near", got)
+
+    def test_every_question_has_ai_line_or_says_none(self):
+        for b in site_core.load()["brands"]:
+            qs = build_site.owner_questions(b)
+            texts = [q["ai"]["text"] for q in qs if "ai" in q]
+            self.assertEqual(len(texts), len(set(texts)), b["name"])
+            self.assertTrue(all(("ai" in q) != ("ai_note" in q) for q in qs), b["name"])
+
+    def test_grid_adds_up(self):
+        own = site_core.load()["facts"]["owner_advice"]
+        cells = [k for r in own["grid"] for k in r["weeks"]]
+        self.assertEqual(sum(k != "" for k in cells), own["answers"])
+        self.assertEqual(cells.count("list"), own["list"])
 
 
 class QuotePicking(unittest.TestCase):

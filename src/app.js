@@ -1,3 +1,4 @@
+// 화면에 알리는 것: 빈 결과는 filter()와 hint(), 늦은 자료(10초)와 실패(25초)는 loadJSON()과 say_(), 저장 막힘은 storeFailed()가 맡는다.
 // 열 통: 모든 화면에서 함께 쓰는 동작. 저장은 이 기기의 localStorage에만 하고, 받아 오는 것은 같은 사이트의 파일뿐이다.
 (function () {
   "use strict";
@@ -298,7 +299,7 @@
       var c0 = cases[0], n0 = done(c0), b0 = encodeURIComponent(c0.slug), p0 = plan(c0.docs), i0 = nextIndex(c0), callTo = BASE + "/call/?b=" + b0;
       document.body.classList.add("again");
       $("#home-title").innerHTML = !c0.owners.length ? esc(c0.name) + (c0.asked ? "에 번호를<br>달라고 했습니다." : "<br>시작했습니다.") : esc(c0.name) + " " + n0 + "통 했습니다.<br>" + (n0 < 10 ? 10 - n0 + "통 남았습니다." : "열 통을 모두 했습니다.");
-      resume.hidden = false; $("#hero-tabs").hidden = true; $("#ten-ask").hidden = true; $("#hero-say").hidden = true; $("#hero-book").hidden = true;
+      resume.hidden = false; $("#hero-ai").hidden = true; $("#hero-tabs").hidden = true; $("#ten-ask").hidden = true; $("#hero-say").hidden = true; $("#hero-book").hidden = true;
       var slips = c0.owners.concat(Array.from({ length: Math.max(0, 10 - c0.owners.length) }, function () { return {}; })).map(function (o) { return { name: "", status: o.status }; }); // 첫 화면의 쪽지에는 상호를 적지 않는다
       resume.innerHTML = '<a class="tabs-link" href="' + callTo + '" aria-label="' + esc(c0.name) + ' 통화 이어 하기">' + tabs(n0, null, slips) + "</a>" +
         '<p class="ten-ask">' + (i0 >= 0 ? '<a class="btn big" href="' + callTo + "&go=" + (i0 + 1) + '">' + "다음 점주에게 이어서 걸기</a>" : c0.owners.length < 10 ? '<a class="btn big" href="' + callTo + '">' + (c0.owners.length ? "점주 번호 더 적기" : "번호를 받았으면 적기") + "</a>" : '<a class="btn big" href="' + BASE + "/note/?b=" + b0 + '">장부 보기</a>') + "</p>" +
@@ -340,12 +341,32 @@
     };
     var askTen = $("#ask-ten"), askHref = askTen.getAttribute("href"), askFirst = $("#ask-first"), touch = window.matchMedia && matchMedia("(pointer: coarse)").matches;
     var askSay = touch ? "번호 열 개 달라고 문자 보내기" : "보낼 문자 보기·복사";
+    // 고른 브랜드를 두고 AI가 한 말(GenRank)을 쪽지 열 장 위에 놓는다. 고르지 않으면 첫 HTML의 예시로 돌아온다
+    var heroAi = $("#hero-ai"), heroFirst = heroAi.innerHTML, heroSlug = "", heroWait = 0;
+    var heroFor = function (li) {
+      var s = li ? li.dataset.b : "";
+      if (s === heroSlug) return;
+      heroSlug = s; clearTimeout(heroWait);
+      if (!s) { heroAi.dataset.b = heroAi.dataset.first; heroAi.innerHTML = heroFirst; return; }
+      var put = function () {
+        loadJSON(heroAi.dataset.dir + encodeURIComponent(s) + ".json", function () { if (heroSlug === s) say_(heroAi, "slow"); }).then(function (d) {
+          if (heroSlug !== s) return; // 그 사이 다른 브랜드를 골랐다
+          var q = d.q.filter(function (x) { return x.ai; })[0], a = q && q.ai;
+          heroAi.dataset.b = s;
+          heroAi.innerHTML = '<p class="claim-head"><a href="' + BASE + "/brand/" + encodeURIComponent(s) + '/">' + esc(d.name) + '</a>, AI가 한 말 <span class="ratio">AI ' + (a ? 1 : 0) + " : 점주 " + done(getCase(s, d.name)) + "</span></p>" +
+            (a ? '<figure class="ai-said"><blockquote><p>' + esc(a.text) + "</p></blockquote><figcaption>" + esc(a.model) + " · 측정 주 " + esc(a.week) + ' · <a href="' + esc(a.gr) + '">GenRank에서 보기</a></figcaption></figure>' : '<p class="ai-none">이 브랜드를 따로 설명한 AI 문장은 찾지 못했습니다. <a href="' + esc(d.gr) + '">GenRank에서 보기</a></p>') + '<p class="src">' + esc(d.now) + "</p>";
+        }, function () { if (heroSlug === s) say_(heroAi, "fail", put); });
+      };
+      heroWait = setTimeout(put, 250); // 글자를 치는 동안에는 받지 않는다
+    };
     var askFor = function (li) { // 브랜드를 고르면 큰 단추가 그 본사에 보낼 문자를 연다. 컴퓨터에서는 문자 앱 대신 보낼 글이 있는 화면으로 간다
       askFirst.textContent = "";
       var name = li ? li.dataset.name : "";
       askTen.textContent = !li ? askSay : touch ? name + " 점주 번호 열 개 달라고 문자 보내기" : name + " 본사에 " + askSay;
       askTen.dataset.slug = li ? li.dataset.b : ""; askTen.dataset.name = name;
       askTen.href = !li ? askHref : touch ? "sms:?&body=" + encodeURIComponent(askTen.dataset.text.replace("{b}", name)) : BASE + "/brand/" + encodeURIComponent(li.dataset.b) + "/#request";
+      heroFor(li);
+      heroAi.hidden = !li && (!!fName.value.trim() || document.body.classList.contains("again"));
       $("#ten-ask").hidden = !li && document.body.classList.contains("again");
       document.body.classList.toggle("finding", !!fName.value.trim());
     };

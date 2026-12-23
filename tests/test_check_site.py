@@ -164,6 +164,19 @@ class CheckSite(unittest.TestCase):
             self.page("", f"{HOME} {number}", "")
             self.assertCaught("전화번호")
 
+    def test_changed_ledger_ai(self):
+        case = json.loads(json.dumps(CASE))
+        case["q"][0] |= {"opts": [], "ai": {"text": "가나는 인기가 많습니다.", "model": "나 AI", "week": WEEK}}  # 다른 AI의 말로 바뀜
+        self.write("site/assets/b/가나.json", json.dumps(case, ensure_ascii=False))
+        self.assertIn("브라우저가 읽는 JSON이 자료와 같음", self.failed())
+        case["q"][0] = {**case["q"][0], "ai": None}  # AI 줄이 빔
+        self.write("site/assets/b/가나.json", json.dumps(case, ensure_ascii=False))
+        self.assertIn("브라우저가 읽는 JSON이 자료와 같음", self.failed())
+
+    def test_gradient_in_css(self):
+        self.write("site/assets/style.css", "body{background:linear-gradient(red,blue)}")
+        self.assertIn("그라데이션·둥근 모서리·유리 상자·왼쪽 색 띠·바깥 글꼴 없음", self.failed())
+
     def test_changed_call_json(self):
         self.write("site/assets/b/가나.json", json.dumps(CASE, ensure_ascii=False).replace("명의 변경 2곳", "명의 변경 3곳", 1))
         self.assertCaught("JSON")

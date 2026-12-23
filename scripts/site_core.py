@@ -1,4 +1,9 @@
-"""사이트를 만드는 데 함께 쓰는 것: 자료 읽기, 금액·비율·조사 표기, 주소, 페이지 틀."""
+"""사이트를 만드는 데 함께 쓰는 것: 자료 읽기, 금액·비율·조사 표기, 주소, 페이지 틀.
+
+모든 쪽은 page(주소, 제목, 설명, 본문, og=공유 그림)로 만든다. 쪽마다 <title>, meta description, canonical, og:title, og:description,
+og:image를 따로 적는다. 브랜드는 build_brand, 업종은 build_sector, 질문은 build_question(site_pages.py)이 자기 제목·설명·그림을 넘긴다.
+주소는 brand_url(/brand/{이름}/), sector_url(/sector/{업종}/), url("q/{slug}/")이 만들고, GenRank 주소는 gr_entity, gr_q, gr_c가 만든다.
+"""
 import html
 import json
 import os
@@ -191,6 +196,11 @@ def quote_block(s, big=False):
 <figcaption>{e(s['model'])} · 측정 주 {s['week']} · “{e(q['text'])}”에 대한 답{head} · <a href="{gr_q(q['slug'])}">GenRank에서 이 질문의 답 보기</a></figcaption></figure>"""
 
 
+def ai_said(s, link):
+    """장부 줄 맨 위의 AI 문장. 문장, AI 이름, 측정 주, GenRank 링크."""
+    return f"""<figure class="ai-said"><blockquote><p>{e(s['text'])}</p></blockquote><figcaption>{e(s['model'])} · 측정 주 {s['week']} · <a href="{link}">GenRank에서 보기</a></figcaption></figure>"""
+
+
 def tidy_dots(doc):
     """가운뎃점이 줄 맨 앞에 오지 않게 앞 글자에 붙인다. AI 답 인용, 입력 칸, 스크립트와 태그 안은 건드리지 않는다."""
     parts = re.split(r"(<(?:script|style|textarea|blockquote)\b.*?</(?:script|style|textarea|blockquote)>|<[^>]+>)", doc, flags=re.S)
@@ -212,8 +222,6 @@ def page(path, title, desc, body, og="og/home.png", cls="", scripts=("app.js",),
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{e(title)}</title>
 <meta name="description" content="{e(desc)}">
-<meta name="theme-color" content="#ffe600">
-<meta name="format-detection" content="telephone=no">
 {canonical}
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="{NAME}">
@@ -224,6 +232,8 @@ def page(path, title, desc, body, og="og/home.png", cls="", scripts=("app.js",),
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#ffe600">
+<meta name="format-detection" content="telephone=no">
 <link rel="icon" href="{url('assets/icon.svg')}" type="image/svg+xml">
 <link rel="stylesheet" href="{url('assets/style.css')}">
 </head>
