@@ -19,7 +19,8 @@
 
 누르는 칸은 단추, 입력 칸, 메뉴, 목록과 표의 링크를 쟀습니다(글 속 링크 제외). 768·1366 폭 캡처는 [docs/screens](docs/screens/)에 있습니다.
 
-- 배포 주소: (배포 뒤 적음)
+- 배포 주소: https://wjdwlsdn1216.github.io/sangdam-jeonnal/
+- 배포 실행 기록: [주간 갱신과 배포, 2026-12-23](https://github.com/wjdwlsdn1216/sangdam-jeonnal/actions/runs/51323968628) (저장소의 자료로 배포만 한 실행)
 - 시연 영상: (올린 뒤 적음)
 - GenRank.com 개발·영상 공모전 2027 개발 트랙 출품작. AI 답 자료 출처: [GenRank.com](https://www.genrank.com)
 
