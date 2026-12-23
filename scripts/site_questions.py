@@ -174,7 +174,7 @@ def owner_questions(b):
     if odd or out and (out_rate >= 0.05 or out > b["chg"]):
         ended = "종료·신규 값이 가맹점 수 변화와 맞지 않아 쓰지 않음" if odd else f"{y} 끝난 계약 {out:,}곳"
         qs.append({
-            "id": "quit", "w": 4, "first": 1.5 if odd or out > b["chg"] else 5.5, "ask": "이 브랜드를 하다가 그만둔 가게를 아시나요? 왜 그만뒀다고 들으셨나요?",
+            "id": "quit", "w": 4, "first": 5.5 if not odd and out <= b["chg"] else 1.5 if odd or low else -1, "ask": "이 브랜드를 하다가 그만둔 가게를 아시나요? 왜 그만뒀다고 들으셨나요?",
             "why": ended + ("." if odd else f"(종료 {b['end']:,}곳, 해지 {b['cancel']:,}곳)" if b["end"] and b["cancel"] else ""),
             "opts": [opt("none", "모름"), opt("own", "개인 사정·계약 만료"), opt("money", "장사가 안 돼서", True), opt("hq", "본사와 문제로", True)],
             "fact": ended, "said": low[0]["text"] if low else "",

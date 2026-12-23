@@ -101,8 +101,8 @@ def norm(s):
 
 
 def flagged(b, field):
-    """값 자체가 이상해 보이는(check) 표시가 붙은 항목인가."""
-    return any(f["level"] == "check" and f["field"] == field for f in b.get("flags", []))
+    """값 자체가 이상해 보이는 항목인가. 자료 묶을 때 확인(check)으로 표시한 것과, 평균매출이 업종 가운데값보다 지나치게 큰 것."""
+    return any((f["level"] == "check" or f.get("code") == "sales_very_high") and f["field"] == field for f in b.get("flags", []))
 
 
 def cost_total(b):
@@ -177,6 +177,12 @@ def quote_block(s, big=False):
 <figcaption>{e(s['model'])} · 측정 주 {s['week']} · “{e(q['text'])}”에 대한 답 · <a href="{gr_q(q['slug'])}">GenRank에서 보기</a></figcaption></figure>"""
 
 
+def tidy_dots(doc):
+    """가운뎃점이 줄 맨 앞에 오지 않게 앞 글자에 붙인다. AI 답 인용, 입력 칸, 스크립트와 태그 안은 건드리지 않는다."""
+    parts = re.split(r"(<(?:script|style|textarea|blockquote)\b.*?</(?:script|style|textarea|blockquote)>|<[^>]+>)", doc, flags=re.S)
+    return "".join(x if i % 2 else re.sub(r"(?<=[^\s\u2060])·", "\u2060·", x.replace(" · ", "\u00a0· ")) for i, x in enumerate(parts))
+
+
 def page(path, title, desc, body, og="og/home.png", cls="", scripts=("app.js",), foot_note=""):
     if not (OUT / og).exists():
         og = "og/home.png"
@@ -215,6 +221,7 @@ def page(path, title, desc, body, og="og/home.png", cls="", scripts=("app.js",),
 {body}
 </main>
 <footer class="foot"><div class="wrap">
+<p class="foot-call">출처: <a href="https://www.genrank.com">GenRank.com</a> · 공정거래위원회</p>
 <p><b>출처: <a href="https://www.genrank.com">GenRank.com</a></b> (AI 답, 측정 주 {weeks_label()}) · 공정거래위원회 가맹정보, {basis()}</p>
 {foot_note}<p>AI 답에 이름이 나온 횟수는 품질이나 매출 순위가 아닙니다. 법 설명은 조문을 쉬운 말로 옮긴 것이며 법률 자문이 아닙니다. 계약 전에는 본사가 준 정보공개서 원문을 확인하세요.</p>
 <p class="footlinks"><a href="{url('compare/')}">나란히 보기</a><a href="{url('about/')}">자료와 방법</a><a href="{url()}#sectors">업종별</a><a href="{url()}#asked">AI에게 물은 말</a></p>
@@ -228,6 +235,8 @@ def page(path, title, desc, body, og="og/home.png", cls="", scripts=("app.js",),
 </body>
 </html>
 """
+    head, start, rest = doc.partition("<body")
+    doc = head + start + tidy_dots(rest)
     target = OUT / path
     if not path or path.endswith("/"):
         target = target / "index.html"

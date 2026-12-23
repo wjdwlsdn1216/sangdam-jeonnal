@@ -1,8 +1,11 @@
 """페이지마다의 본문."""
 import json
+import re
+
+from urllib.parse import quote
 
 from site_core import (BASE, CHECK_NOTE, FTC_VIEW, GR, LAW, NAME, OUT, STARTUP_Q, ai_counts_label, basis, brand_url, call_url, cell, cost_total, count_cell, e, facts,
-                       flagged, gr_entity, gr_q, josa, load, norm, page, pct, question, quote_block, sector_slug, sector_url, tabs, told, url, usable, weeks_label, won, year)
+                       flagged, gr_entity, gr_q, josa, load, norm, page, pct, question, quote_block, sector_slug, sector_url, tabs, tidy_dots, told, url, usable, weeks_label, won, year)
 from site_questions import case_data, lead_said, low_close, owner_questions, practice_data, questions_for, request_text
 
 # 사람들이 부르는 다른 이름. 검색에만 쓴다.
@@ -37,6 +40,12 @@ def num(b, key, field=""):
     return f"{count_cell(key, v)}{rate(b, key)}{warn(b, field) if field else ''}"
 
 
+def bigger(b):
+    """끝난 계약과 명의 변경 가운데 큰 쪽. 같거나, 끝난 계약 값을 믿기 어려우면 빈 값."""
+    out, chg = out_of(b), b["chg"]
+    return "" if out == chg or flagged(b, "history") else "out" if out > chg else "chg"
+
+
 # ── 전단지: 끝난 계약과 명의 변경, 쪽지 열 장
 def flyer(b, head="h2", link=False, strip=True):
     out, chg, n, y = out_of(b), b["chg"], b["stores"], year()
@@ -45,7 +54,7 @@ def flyer(b, head="h2", link=False, strip=True):
     if n == 0:
         return f"""<div class="flyer" data-b="{e(b['slug'])}">
 {name}
-<p class="why blank">자료에 숫자가 비어 있습니다.<br>그래서 더 물어야 합니다.</p>
+<p class="why blank">자료에 가맹점이 0으로 적혀 있습니다.<br>그래서 더 물어야 합니다.</p>
 <p class="src">가맹점 {cnt(0)}. 새로 생긴 브랜드이거나 본사가 적지 않은 값일 수 있습니다. 명단부터 달라고 하세요. 공정거래위원회 {basis()}.</p>
 {tabs() if strip else ''}
 </div>"""
@@ -67,8 +76,7 @@ def flyer(b, head="h2", link=False, strip=True):
     # 0으로 적혔거나 0.0곳이 되는 쪽은 줄여 적지 않는다
     per = [f"{k} {cell(f'{key}_per100', f'{v / n * 100:.1f}')}곳" for k, key, v in (("끝난 계약", "out", out), ("명의 변경", "chg", chg)) if n >= 10 and not odd and v / n * 100 >= 0.05]
     ten = f'<p class="ten">가맹점 100곳으로 줄이면 {", ".join(per)}꼴입니다.</p>' if per else ""
-    # 노란 강조는 둘 중 큰 쪽에. 같거나, 끝난 계약 값을 믿기 어려우면 아무 데도 하지 않는다
-    hot_out, hot_chg = (' class="hot"' if x and not odd else "" for x in (out > chg, chg > out))
+    hot_out, hot_chg = (' class="hot"' if bigger(b) == k else "" for k in ("out", "chg"))  # 노란 강조는 둘 중 큰 쪽에
     big = lambda key, v: f"<dd>{cell(key, f'{v:,}')}<b>곳</b></dd>" if v else f'<dd class="nil">{cell(key, "0으로 적힘")}</dd>'
     return f"""<div class="flyer" data-b="{e(b['slug'])}">
 {name}
@@ -121,12 +129,38 @@ def history_html(b):
     return f'<ul class="hist">{li}</ul>'
 
 
+# 자료 파일의 메모를 화면의 문장으로 옮긴다. 숫자는 메모의 것을 그대로 쓴다
+NOTE_SAY = [
+    (r"2023년 자료의 가맹점이 0으로 적혔으나 2024년 신규 수보다 가맹점이 많음\. 0을 기재 없음으로 읽어야 함", "2023년 자료에는 가맹점이 0으로 적혀 있지만, 2024년 가맹점이 그해 새로 연 곳보다 많습니다. 그래서 2023년의 0은 비어 있는 값으로 보입니다."),
+    (r"2025년 자료에 처음 나온 브랜드이고 가맹점 0곳\. 2024년 말 뒤에 연 가맹점과 직영점은 이 숫자에 없음", "2025년 자료에 처음 나온 브랜드이고 가맹점이 0으로 적혀 있습니다(비어 있을 수 있음). 2024년 말 뒤에 연 가맹점과 직영점은 이 숫자에 없습니다."),
+    (r"부담금 합계가 업종 중앙값의 ([\d.]+)배", r"창업 비용 합계가 업종 가운데값의 \1배입니다."),
+    (r"가맹점이 ([\d,]+)곳인데 평균매출이 0으로 적힘\(기재 없음으로 읽어야 함\)", r"가맹점이 \1곳인데 평균매출은 0으로 적혀 있습니다. 비어 있는 값으로 보입니다."),
+    (r"2024년 자료의 가맹점이 0으로 적혔으나 2025년 신규·종료 수로 되짚으면 약 ([\d,]+)곳\. 0을 기재 없음으로 읽어야 함", r"2024년 자료에는 가맹점이 0으로 적혀 있지만, 2025년 자료의 신규·종료 수로 되짚으면 약 \1곳입니다. 그래서 0은 비어 있는 값으로 보입니다."),
+    (r"이전 연도 자료와 법인명이 다름\(이름이 같은 유일한 브랜드라 이어 붙임\)", "이전 연도 자료와 법인 이름이 다릅니다. 이름이 같은 브랜드가 하나뿐이라 같은 브랜드로 이었습니다."),
+    (r"평균매출이 업종 중앙값의 (\d+)%\. 영업 기간이 짧은 매장, 다른 가게 안에서 함께 파는 매장, 등록 오류를 확인해야 함", r"평균매출이 업종 가운데값의 \1%입니다. 영업 기간이 짧은 매장이나 다른 가게 안에서 함께 파는 매장이 들어 있는지, 잘못 적은 값인지 확인하세요."),
+    (r"2025년 자료는 가맹점 0곳이지만 (.+)곳이 있었음", r"2025년 자료에는 가맹점이 0으로 적혀 있지만(비어 있을 수 있음), \1곳이 있었습니다."),
+    (r"면적당 매출이 0으로 적힘\(기재 없음\)", "면적당 매출이 0으로 적혀 있습니다. 비어 있는 값으로 보입니다."),
+    (r"평균매출이 2024년 자료의 ([\d.]+)배\. 단위를 잘못 적었을 수 있음", r"평균매출이 2024년 자료의 \1배입니다. 단위를 잘못 적었을 수 있습니다."),
+    (r"가맹점 ([\d,]+)곳에 계약 종료·해지 ([\d,]+)건", r"가맹점 \1곳에 계약 종료·해지가 \2건 적혀 있습니다."),
+    (r"부담금 합계가 (.+)으로 적힘\. 시설비 등이 빠졌거나 단위를 잘못 적었을 수 있음", r"창업 비용 합계가 \1으로 적혀 있습니다. 시설비 등이 빠졌거나 단위를 잘못 적었을 수 있습니다."),
+    (r"평균매출이 업종 중앙값의 ([\d.]+)배\. 대형 매장 브랜드이거나 등록 오류일 수 있음", r"평균매출이 업종 가운데값의 \1배입니다. 매장이 큰 브랜드이거나 잘못 적은 값일 수 있습니다."),
+    (r"같은 이름으로 다른 법인도 등록: (.+) ([\d,]+)곳", r"같은 이름으로 등록한 다른 법인도 있습니다: \1, 가맹점 \2곳입니다."),
+    (r"2025년 신규·종료 수로 되짚은 전년 가맹점\(([\d,]+)곳\)이 2024년 자료\(([\d,]+)곳\)와 다름", r"2025년 자료의 신규·종료 수로 되짚은 전년 가맹점은 \1곳인데, 2024년 자료에는 \2곳으로 적혀 있습니다."),
+    (r"가맹점 ([\d,]+)곳뿐이라 비율을 계산하지 않음", r"가맹점이 \1곳뿐이라 비율을 계산하지 않았습니다."),
+    (r"이전 연도 자료에도 가맹점 0곳", "이전 연도 자료에도 가맹점이 0으로 적혀 있습니다(비어 있을 수 있음)."),
+    (r"가맹점 ([\d,]+)곳 가운데 명의 변경 ([\d,]+)건", r"가맹점 \1곳 가운데 명의 변경이 \2건 적혀 있습니다."),
+]
+
+
+def note_text(t):
+    for old, new in NOTE_SAY:
+        if re.fullmatch(old, t):
+            return re.sub(old, new, t)
+    return t
+
+
 def flag_notes(b):
-    def plain(t):  # 자료 파일의 말을 화면의 말로 맞춘다
-        for old, new in (("부담금", "창업 비용"), ("중앙값", "가운데값"), ("가맹점 0곳이지만", "가맹점이 0으로 적혔지만(비어 있을 수 있음)"), ("가맹점 0곳", "가맹점이 0으로 적힘(비어 있을 수 있음)")):
-            t = t.replace(old, new)
-        return t
-    items = "".join(f"<li>{e(plain(f['text']))}</li>" for f in b["flags"])
+    items = "".join(f"<li>{e(note_text(f['text']))}</li>" for f in b["flags"])
     return f'<div class="notes"><h3>이 숫자를 볼 때 알아 둘 것</h3><ul>{items}</ul></div>' if items else ""
 
 
@@ -185,8 +219,8 @@ def build_index():
     body = f"""
 <div class="wrap home-top">
 <section class="hero">
-<h1>본사는 점주 열 명의 전화번호를 줘야 합니다. <span>계약 전에,<br>그 열 통을 거세요.</span></h1>
-<p class="lead"><b>AI가 권한 프랜차이즈를 이미 하고 있는 점주에게 물을 말을 드립니다.</b></p>
+<h1>본사는 점주 열 명의<br>전화번호를 줘야 합니다. <span>계약 전에,<br>그 열 통을 거세요.</span></h1>
+<p class="lead"><b>AI가 권한 프랜차이즈, 이미 하는 점주에게 물을 말을 드립니다.</b></p>
 <p class="lead"><a href="{url('list/')}">번호를 받은 날부터 14일</a>은 계약할 수 없습니다. <span class="one">하루 한 통이면 됩니다.</span></p>
 <div id="resume" hidden></div>
 <form class="finder" id="finder" role="search" onsubmit="return false">
@@ -194,9 +228,7 @@ def build_index():
 <input type="search" id="f-name" placeholder="메가커피, 엽떡, 비비큐" autocomplete="off" enterkeyhint="search">
 </form>
 <div id="found-slot"></div>
-<div class="also"><p class="quick"><span>바로 가기</span>{quick}</p>
-<label class="sector-pick"><span class="sr">업종</span><select id="f-sector"><option value="">모든 업종</option>{''.join(f'<option>{e(s.strip())}</option>' for s in sectors)}</select></label></div>
-<div id="sector-slot"></div>
+<p class="quick"><span>바로 가기</span>{quick}</p>
 <div id="hero-tabs"><p class="try"><a class="btn neon" href="{url('call/?b=practice')}">연습 통화</a><span>명단이 아직 없어도 지어낸 가게에 걸어 볼 수 있습니다.</span></p>
 {tabs(torn=(6,))}<p class="src">통화를 마칠 때마다 쪽지가 한 장씩 뜯깁니다.</p></div>
 </section>
@@ -219,10 +251,11 @@ def build_index():
 
 <section class="wrap" id="brand-section">
 <h2>브랜드 {cell('F.all', len(brands))}개</h2>
-<label class="sorter">차례<select id="f-sort"><option value="last">이번 주 AI 답에 나온 것부터</option><option value="name">가나다</option><option value="chg">명의 변경 비율 높은 것부터</option><option value="out">끝난 계약 비율 높은 것부터</option><option value="cost">창업 비용 적은 것부터</option><option value="stores">가맹점 많은 것부터</option></select></label>
+<div class="filters"><label class="sorter">업종<select id="f-sector"><option value="">모든 업종</option>{''.join(f'<option>{e(s.strip())}</option>' for s in sectors)}</select></label>
+<label class="sorter">차례<select id="f-sort"><option value="last">이번 주 AI 답에 나온 것부터</option><option value="name">가나다</option><option value="chg">명의 변경 비율 높은 것부터</option><option value="out">끝난 계약 비율 높은 것부터</option><option value="cost">창업 비용 적은 것부터</option><option value="stores">가맹점 많은 것부터</option></select></label></div>
 <p class="hint" id="f-status" role="status">가장 최근 측정 주({d['latest_week']})의 창업 질문 답에 나온 {cell('F.last', last_n)}개부터, 가나다순입니다. 세 개까지 담아 나란히 볼 수 있습니다.</p>
 <ul class="brands" id="brand-list">{''.join(brand_li(b) for b in brands)}</ul>
-<div class="empty" id="f-empty" hidden><div id="f-hint"></div><p><b>이 목록에 없습니다.</b> AI 답에 나왔어도 공정위 자료와 이름이 맞지 않으면 빠집니다. 없는 브랜드도 <a href="{url('list/')}">명단 받는 법</a>은 같습니다.</p><button type="button" id="f-clear">검색 지우기</button></div>
+<div class="empty" id="f-empty" hidden><div id="f-hint"></div><p id="f-none"><b>이 목록에 없습니다.</b> AI 답에 나왔어도 공정위 자료와 이름이 맞지 않으면 빠집니다. 없는 브랜드도 <a href="{url('list/')}">명단 받는 법</a>은 같습니다.</p><button type="button" id="f-clear">검색 지우기</button></div>
 <p><button type="button" class="ghost" id="f-more">더 보기</button></p>
 <noscript><style>#brand-list li{{display:grid!important}}#f-more{{display:none}}</style></noscript>
 <script type="application/json" id="missing">{json.dumps(missing, ensure_ascii=False, separators=(",", ":")).replace("<", chr(92) + "u003c")}</script>
@@ -283,7 +316,7 @@ def build_brand(b):
     lead = lead_said(b)
     said = [x | {"q": STARTUP_Q} for x in low_close(b)] + b["said"]
     said = [x for i, x in enumerate(said) if x["text"] not in [lead["text"] if lead else ""] + [y["text"] for y in said[:i]]]
-    nothing = "답에 이 브랜드를 짧게 설명한 문장이 있지만 대표로 옮길 만한 것이 없습니다. 아래 ‘AI 답 더 보기’에 그대로 적었습니다." if said else "이 브랜드를 따로 설명한 문장이 답에 없습니다. 이름만 나왔습니다."
+    nothing = f"AI 답 {b['mentions']}편에 이름이 나왔지만 옮길 만한 설명은 없었습니다."
     lead_quote = quote_block(lead, True) if lead else f'<p class="none">{nothing} <a href="{gr_entity(b)}">GenRank에서 보기</a></p>'
     named = f'창업을 물은 답 {N}편 중 <b>{b["startup"]}편</b>에 이름이 나왔습니다.' if b["startup"] else f'창업을 물은 답에는 없고, 다른 질문의 답 <b>{b["mentions"]}편</b>에 나왔습니다.'
     asked = "".join(f'<li><a href="{url("q/" + s + "/")}">“{e(question(s)["text"])}”</a> 답 {question(s)["answers"]}편 중 <b>{c}편</b></li>' for s, c in sorted(b["q"].items(), key=lambda x: (x[0] != STARTUP_Q, -x[1])))
@@ -377,13 +410,14 @@ def table(rows, count_head=None, q=""):
     head = f'<th scope="col">{count_head}</th>' if count_head else ""
     body = ""
     for i, (b, c, total) in enumerate(rows):
-        told = f'<td data-label="{count_head}"><b>{cell("q:" + q, c)}편</b><i>/{cell(f"Q.{q}.answers", total)}편</i></td>' if count_head else ""
+        told = f'<td data-label="{count_head}" class="told"><b>{cell("q:" + q, c)}편</b><i>/{cell(f"Q.{q}.answers", total)}편</i></td>' if count_head else ""
         if b["stores"]:
-            nums = f'<td data-label="가맹점">{cnt(b["stores"])}</td><td data-label="끝난 계약">{num(b, "out", "history")}</td><td data-label="명의 변경">{num(b, "chg")}</td>'
+            hot = {k: " hot" if bigger(b) == k else "" for k in ("out", "chg")}
+            nums = f'<td data-label="가맹점" class="quiet">{cnt(b["stores"])}</td><td data-label="끝난 계약" class="main{hot["out"]}">{num(b, "out", "history")}</td><td data-label="명의 변경" class="main{hot["chg"]}">{num(b, "chg")}</td>'
         else:
             nums = f'<td data-label="가맹점" class="blank3" colspan="3">{cnt(0)}</td>'
         more = ' class="more"' if i >= FOLD else ""
-        body += f"""<tr data-b="{e(b['slug'])}"{more}><th scope="row"><a href="{brand_url(b)}">{e(b['name'])}</a></th>{told}{nums}<td data-label="평균매출(1년)" class="wide">{cell('sales', won(b['sales']))}{warn(b, 'sales')}</td></tr>"""
+        body += f"""<tr data-b="{e(b['slug'])}"{more}><th scope="row"><a href="{brand_url(b)}">{e(b['name'])}</a></th>{told}{nums}<td data-label="평균매출(1년)" class="wide quiet">{cell('sales', won(b['sales']))}{warn(b, 'sales')}</td></tr>"""
     fold = f'<p><button type="button" class="ghost more-rows">나머지 {len(rows) - FOLD}개 더 보기</button></p><noscript><style>.ledger .more{{display:table-row!important}}.more-rows{{display:none}}</style></noscript>' if len(rows) > FOLD else ""
     return f'<table class="ledger"><thead><tr><th scope="col">브랜드</th>{head}<th scope="col">가맹점</th><th scope="col">끝난 계약</th><th scope="col">명의 변경</th><th scope="col">평균매출(1년)</th></tr></thead><tbody>{body}</tbody></table>{fold}'
 
@@ -400,7 +434,8 @@ def build_sector(name):
     line = (f"가맹점이 10곳 이상인 {c('big', len(big))}개 가운데 {c('more', more)}개는 {year()} 끝난 계약보다 명의 변경이 많습니다. " if len(big) > 1 else "")
     body = f"""<div class="wrap">
 <p class="crumb"><a href="{url()}">브랜드 찾기</a> / 업종별</p>
-<header class="brand-head"><h1>{e(label)} 프랜차이즈, 끝난 계약과 명의 변경</h1>
+<header class="brand-head"><h1>{e(label)} 점주에게 전화하기 전에</h1>
+<p class="sub-head">{e(label)} 프랜차이즈, 끝난 계약과 명의 변경</p>
 <p>AI 답에 나온 {e(label)} 브랜드 {c('count', len(rows))}개입니다. {line}같은 업종 전체(가맹점 10곳 이상 {c('brands10', f"{s['brands10']:,}")}개)의 가운데값은 끝난 계약 {c('out', pct(s['out']))}, 명의 변경 {c('chg', pct(s['chg']))}입니다.</p></header>
 <section>{table([(b, 0, 0) for b in rows])}
 <p class="src">가나다순. 공정거래위원회 {basis()}. 가운데값은 값 순서로 세웠을 때 한가운데 있는 값입니다. 명의 변경에는 가족 이전이나 법인 전환이 들어 있을 수 있습니다. 브랜드가 클수록 명의 변경 비율이 높은 편이라 크기가 다른 브랜드끼리 바로 견주기는 어렵습니다.</p></section>
@@ -473,13 +508,16 @@ def build_compare():
         s = lead_said(b)  # 닫는 따옴표가 혼자 다음 줄로 떨어지지 않게 낱말 붙임표(U+2060)를 둔다
         told = f'<span class="cl">“{e(s["text"])}\u2060”</span><i>{e(s["model"])}, {s["week"]} 주</i><a href="{gr_q(s["q"])}">GenRank에서 보기</a>' if s else f'따로 옮긴 문장 없음<a href="{gr_entity(b)}">GenRank에서 보기</a>'
         rows = [("AI가 한 말", told), (f"창업 질문 답 {N}편 중", cell("startup", f"{b['startup']}편"))] + figure_rows(b)
-        lite[b["slug"]] = {"name": b["name"], "url": brand_url(b), "call": call_url(b), "rows": rows}
+        lite[b["slug"]] = {"name": b["name"], "url": brand_url(b), "call": call_url(b), "rows": [(k, v if k == "AI가 한 말" else tidy_dots(v)) for k, v in rows]}
     write_json("brands.json", lite)
+    quick = [b for n in QUICK for b in load()["brands"] if b["name"] == n]
+    sample = url("compare/?b=" + ",".join(quote(b["slug"]) for b in quick))
     body = f"""<div class="wrap">
 <header class="brand-head"><h1>나란히 보기</h1><p>담은 브랜드를 세 개까지 한 표에 놓습니다. 전화를 마친 브랜드는 점주 답도 함께 나옵니다.</p></header>
-<div id="compare" data-src="{url('assets/brands.json')}" data-n="{N}"><p class="empty">아직 담은 브랜드가 없습니다. <a href="{url()}#finder">브랜드 찾기</a>에서 세 개까지 담아 주세요.</p></div>
+<div id="compare" data-src="{url('assets/brands.json')}" data-n="{N}"><div class="empty"><p><b>아직 담은 브랜드가 없습니다.</b> 브랜드 목록에서 세 개까지 담으면 여기에 표로 놓입니다.</p>
+<p class="actions"><a class="btn" href="{url()}#finder">브랜드 찾기</a></p><p class="linkline"><a href="{sample}">{e(josa("·".join(b["name"] for b in quick), "으로/로"))} 보기</a></p></div></div>
 <p id="compare-note" role="status"></p>
-{budget_input()}
+<div id="budget-box" hidden>{budget_input()}</div>
 <noscript><p>이 표는 담은 브랜드를 브라우저에서 불러옵니다. 스크립트 없이 보려면 <a href="{url()}#sectors">업종별 표</a>를 여세요.</p></noscript>
 <p class="src">숫자는 공정거래위원회 {basis()}. 비율은 가맹점 수로 나눈 값. 명의 변경에는 가족 이전이나 법인 전환이 들어 있을 수 있습니다. AI가 한 말은 <a href="{gr_q(STARTUP_Q)}">GenRank.com</a> 답 원문. 이 주소를 보내면 받은 사람도 같은 브랜드를 봅니다. 점주 이름, 번호, 답은 주소에 들어가지 않습니다.</p>
 </div>"""
@@ -494,7 +532,7 @@ def build_found():
     said_low = sorted({c["slug"] for c in F["low_close_claims"] if low_close(by[c["slug"]]) and by[c["slug"]]["chg"] > out_of(by[c["slug"]])}, key=lambda s: -by[s]["chg"])
     star, rest = by[said_low[0]], [by[s] for s in said_low[1:]]
     times, per_day = star["chg"] / out_of(star), star["chg"] / 366  # 2024년은 366일
-    many = f"하루 한 곳이 넘고({cell('chg', f'{star['chg']:,}')} ÷ 366일), " if per_day > 1 else ""
+    many = f"명의 변경을 2024년의 날수로 나누면 하루 한 곳이 넘습니다({cell('chg', f'{star['chg']:,}')} ÷ 366일). " if per_day > 1 else ""
     others = "".join(f"""<li data-b="{e(b['slug'])}"><h3><a href="{brand_url(b)}">{e(b['name'])}</a></h3>{quote_block(low_close(b)[0] | {'q': STARTUP_Q})}<p class="pairline">가맹점 {cnt(b['stores'])} · 끝난 계약 {num(b, 'out', 'history')} · 명의 변경 {num(b, 'chg')}</p></li>""" for b in rest)
     lines = lambda v: "".join(quote_block(x | {"q": STARTUP_Q}) for x in v)
     top = "".join(f'<li data-b="{e(x["slug"])}"><a href="{brand_url(by[x["slug"]])}">{e(x["name"])}</a> <b>{cell("chg", f"{x['chg']:,}")}곳</b></li>' for x in t["top_chg"])
@@ -508,20 +546,21 @@ def build_found():
 <section class="fact18"><p class="nth">1</p>{advice_html()}
 {advice_pair()}
 {foot}
-<details><summary>점주에게 물어보라고 한 문장 {cell('F.ask', own['ask'])}개 모두 보기</summary>{lines(own['ask_rows'])}</details>
+<details><summary><span>점주에게 물어보라고 한 문장 {cell('F.ask', own['ask'])}개 모두 보기</span></summary>{lines(own['ask_rows'])}</details>
 <details><summary>세는 방법</summary><p>“점주”나 “기존 가맹점”이 나오는 문장에 “물어보”, “인터뷰”, “만나”, “들어 보” 같은 말이 함께 있는 답을 셌습니다. 걸린 문장은 위에 모두 옮겼습니다. 누구에게 무엇을 묻거나 들으라는 말 없이 매장이나 점주의 만족도를 “확인”하라고만 한 답은 넣지 않았습니다. 예를 들어 Google AI Overviews의 2026-11-15 주 답은 매장에 가서 점주의 만족도를 직접 확인하라고 했지만, 묻는다는 말이 없어 {cell('F.ask', own['ask'])}편에 들어 있지 않습니다. 명단은 “인근 가맹점 현황”이나 “가까운 10곳” 같은 말이 있는 답입니다. 한 답은 한 번만 셉니다. 세는 코드는 scripts/build_data.py의 owner_advice입니다.</p></details></section>
 
-<section data-b="{e(star['slug'])}"><p class="nth">2</p><h2>{e(star['name'])}, 끝난 계약 {cell('out', f'{out_of(star):,}')}곳과 명의 변경 {cell('chg', f"{star['chg']:,}")}곳</h2>
-{quote_block(low_close(star)[0] | {'q': STARTUP_Q})}
-<p>AI 답은 폐점률이 낮다고 했습니다. {year()} 명의 변경은 {many}끝난 계약의 {cell('times', f'{times:.0f}')}배입니다. 여기에는 <b>가족에게 넘기거나 개인에서 법인으로 바꾼 것이 들어 있을 수 있고, 까닭은 자료에 없습니다.</b> 가맹점이 {cnt(star['stores'])}인 큰 브랜드라 수도 큽니다({cell('chg_rate', pct(star['chg'] / star['stores']))}). AI가 틀렸다는 뜻이 아닙니다. 신고 자료는 끝난 계약과 명의 변경을 따로 적으므로 둘 다 보고, 까닭은 점주에게 물어야 합니다.</p>
-<p class="actions"><a class="btn" href="{brand_url(star)}">{e(star['name'])} 점주에게 물을 말 보기</a></p>
-<details><summary>폐점률이 낮다고 소개된 다른 브랜드 {cell('F.low_rest', len(rest))}개</summary><ol class="cases">{others}</ol></details>
-<details><summary>세는 방법</summary><p>답을 문장으로 나눠 브랜드 이름과 “낮은 폐점률”, “폐점률 낮음” 같은 말이 한 문장에 함께 있는 것만 골랐습니다. 브랜드가 그렇게 내세운다고 전한 말은 뺐고, 명의 변경이 끝난 계약보다 많은 브랜드만 적었습니다. 끝난 계약은 계약 종료와 계약 해지를 더한 값입니다. 세는 코드는 scripts/build_data.py의 low_close_claims입니다.</p></details></section>
+<section data-b="{e(star['slug'])}"><p class="nth">2</p><h2>AI가 폐점률이 낮다고 한 {e(star['name'])}</h2>
+<div class="split"><div>{quote_block(low_close(star)[0] | {'q': STARTUP_Q})}
+<p>명의 변경이 끝난 계약의 {cell('times', f'{times:.0f}')}배입니다. 가족 이전이나 법인 전환이 들어 있을 수 있고, 까닭은 자료에 없습니다. AI가 틀렸다는 뜻이 아닙니다.</p>
+<p class="actions"><a class="btn" href="{brand_url(star)}">{e(star['name'])} 점주에게 물을 말 보기</a></p></div>
+<div>{flyer(star, 'h3', strip=False)}</div></div>
+<details><summary><span>폐점률이 낮다고 소개된 다른 브랜드 {cell('F.low_rest', len(rest))}개</span></summary><ol class="cases">{others}</ol></details>
+<details><summary>세는 방법</summary><p>답을 문장으로 나눠 브랜드 이름과 “낮은 폐점률”, “폐점률 낮음” 같은 말이 한 문장에 함께 있는 것만 골랐습니다. 브랜드가 그렇게 내세운다고 전한 말은 뺐고, 명의 변경이 끝난 계약보다 많은 브랜드만 적었습니다. 끝난 계약은 계약 종료와 계약 해지를 더한 값입니다. {many}세는 코드는 scripts/build_data.py의 low_close_claims입니다.</p></details></section>
 
 <section><p class="nth">3</p><h2>AI가 권한 {cell('F.brands', t['brands'])}개를 더하면 끝난 계약 {cell('F.out', f'{out:,}')}곳, 명의 변경 {cell('F.chg', f"{t['chg']:,}")}곳</h2>
 <p>가맹점 {cell('F.stores', f"{t['stores']:,}")}곳을 100곳으로 줄이면 {year()} 끝난 계약이 {cell('F.out_per100', f"{out / t['stores'] * 100:.0f}")}곳, 명의 변경이 {cell('F.chg_per100', f"{t['chg'] / t['stores'] * 100:.0f}")}곳쯤입니다.</p>
 <p><b>“AI가 권한 곳이 더 많이 바뀐다”는 뜻이 아닙니다.</b> 큰 브랜드가 합계의 많은 몫을 차지합니다. 같은 크기의 브랜드끼리 견주면 AI가 권한 브랜드의 명의 변경 비율은 100개 중 {cell('F.rank', f"{F['size_matched']['chg_rank_median']:.0f}")}번째쯤으로 다른 브랜드와 차이가 없습니다.</p>
-<h3>명의 변경이 많은 다섯 곳</h3><ul class="linklist one">{top}</ul>
+<h3>명의 변경이 많은 다섯 곳</h3><ul class="linklist one top5">{top}</ul>
 <details><summary>세는 방법</summary><p>창업 질문 답에 한 번이라도 나오고 공정위 자료와 이름이 맞는 브랜드를 한 번씩 더했습니다. 분모는 연말 가맹점 수입니다. 한 가게가 두 번 세어졌는지는 자료로 알 수 없습니다. 종료·신규 값이 가맹점 수 변화와 맞지 않는 브랜드도 적힌 값 그대로 더했습니다. 크기를 맞춘 비교는 가맹점 10~49, 50~99, 100~299, 300~999곳으로 나눠 했고 1,000곳 이상은 견줄 브랜드가 적어 뺐습니다. 세는 코드는 scripts/build_data.py의 turnover와 size_matched입니다.</p></details></section>
 <p class="actions"><a class="btn" href="{url()}#finder">내 브랜드 찾기</a><a class="btn ghost" href="{url('about/')}">자료와 방법</a></p>
 </div>"""
@@ -532,16 +571,16 @@ def build_list():
     text = request_text({"name": "(브랜드 이름)"})
     own = facts()["owner_advice"]
     body = f"""<div class="wrap">
-<header class="brand-head"><h1>가까운 가맹점 10곳 명단, 이렇게 받습니다</h1>
-<p>법에서는 “인근가맹점 현황문서”라고 부릅니다. 프랜차이즈 본사가 정보공개서와 함께 줘야 하는 문서입니다.</p></header>
-<section><h2>무엇이 적혀 있나요</h2>
-<p>내 점포 예정지에서 가장 가까운 가맹점 10곳의 <mark>상호, 소재지, 전화번호</mark>입니다. 예정지가 있는 시·도에 가맹점이 10곳보다 적으면 그 시·도의 가맹점을 모두 적습니다. <a href="{LAW}">가맹사업법 제7조 제2항</a></p></section>
-<section><h2>언제 받나요</h2>
+<header class="brand-head"><h1>가까운 가맹점 10곳 명단, 이렇게 받습니다</h1></header>
+<section id="request" class="board"><h2>본사에 보낼 문자</h2>
+<div class="cols"><div><label class="msg">괄호 안을 고쳐 보내세요<textarea id="request-text" rows="11">{e(text)}</textarea></label>
+<p class="actions"><button type="button" class="copy-request">문자 복사</button><a class="btn ghost sms" href="sms:">문자 앱 열기</a><span class="copied" role="status"></span></p></div>
+<div><h3>무엇이 적혀 있나요</h3>
+<p>내 점포 예정지에서 가장 가까운 가맹점 10곳의 <mark>상호, 소재지, 전화번호</mark>입니다. 법에서는 “인근가맹점 현황문서”라고 부릅니다. 예정지가 있는 시·도에 가맹점이 10곳보다 적으면 그 시·도의 가맹점을 모두 적습니다. <a href="{LAW}">가맹사업법 제7조 제2항</a></p>
+<dl class="slip sample"><div><dt>상호</dt><dd>○○점</dd></div><div><dt>소재지</dt><dd>○○동</dd></div><div><dt>전화번호</dt><dd>010-○○○○-○○○○</dd></div></dl>
+<h3>언제 받나요</h3>
 <p>정보공개서를 받을 때 함께 받습니다. 점포 예정지가 아직 없으면 예정지가 정해지는 즉시 받습니다. 본사는 문서를 준 날부터 14일(변호사나 가맹거래사의 자문을 받았으면 7일)이 지나기 전에는 가맹금을 받거나 계약할 수 없습니다. <a href="{LAW}">제7조 제3항</a></p>
-<p>가맹계약서는 다른 조항입니다. 계약하기 전에 미리 받아야 하고, 받은 날부터 역시 14일(자문을 받았으면 7일)이 지나야 합니다. <a href="{LAW}">제11조 제1항</a></p></section>
-<section id="request"><h2>본사에 보낼 문자</h2>
-<label class="msg">괄호 안을 고쳐 보내세요<textarea id="request-text" rows="17">{e(text)}</textarea></label>
-<p class="actions"><button type="button" class="copy-request">문자 복사</button><a class="btn ghost sms" href="sms:">문자 앱 열기</a><span class="copied" role="status"></span></p></section>
+<p>가맹계약서는 다른 조항입니다. 계약하기 전에 미리 받아야 하고, 받은 날부터 역시 14일(자문을 받았으면 7일)이 지나야 합니다. <a href="{LAW}">제11조 제1항</a></p></div></div></section>
 <section><h2>본사가 주지 않으면</h2>
 <ul class="plain"><li>문서로 언제 줄 수 있는지 날짜를 받아 두세요. 받은 날부터 다시 세어야 합니다.</li><li>본사가 고른 “잘되는 가게”가 아니라 <b>예정지에서 가까운 순서</b>인지 지도에서 확인하세요.</li><li>명단 없이도 지도 앱에서 가까운 가게를 찾아 직접 가 볼 수 있습니다.</li><li>받지 못한 채 계약을 재촉받는다면 돈을 내기 전에 변호사나 가맹거래사와 상의하세요.</li></ul></section>
 <section><h2>받은 다음</h2>
@@ -570,7 +609,7 @@ def build_about():
 <section><h2>정보공개서 숫자</h2>
 <p>공정거래위원회가 공공데이터포털에 여는 <a href="https://www.data.go.kr/data/15110241/openapi.do">브랜드별 가맹점 현황</a>과 <a href="https://www.data.go.kr/data/15110265/openapi.do">브랜드별 창업 금액 현황</a>입니다. 외식 등록 {cell('F.eatout', f"{d['ftc_eatout_brands']:,}")}건에서 이름이 맞는 것을 찾았습니다.</p>
 <p>이 사이트는 이 숫자를 <b>{basis()}</b>, 신규·종료·해지·명의 변경은 <b>{year()}</b>의 건수라고 적습니다. 까닭은 두 가지입니다. 같은 공정위의 통합정보 자료가 기준연도 {d['ftc_year']}에 매출 회계연도를 {josa(year0, '으로/로')} 적고 있고, AI 답이 “{d['ftc_basis']}”이라며 든 가맹점 수가 이 자료의 값과 같습니다. <b>공정위 문서로 직접 확인한 것은 아닙니다.</b> 그 뒤에 바뀐 것은 들어 있지 않습니다.</p>
-<p>0은 정말 0일 수도, 비어 있는 값일 수도 있습니다. 그래서 “0으로 적힘”이라고 씁니다. 다른 해나 같은 업종과 크게 다르거나, 종료·신규 값이 가맹점 수 변화와 맞지 않는 값({cell('F.mismatch', codes.get('flow_mismatch', 0))}개 브랜드)에는 “{CHECK_NOTE}”이라고 붙입니다. 이런 값이 하나라도 있는 브랜드는 {cell('F.needs_check', F['flags']['needs_check'])}개입니다. 표시한 값은 질문 문장, 준비 자금 견주기, 차례 세우기에 쓰지 않습니다.</p></section>
+<p>0은 정말 0일 수도, 비어 있는 값일 수도 있습니다. 그래서 “0으로 적힘”이라고 씁니다. 다른 해나 같은 업종과 크게 다르거나, 종료·신규 값이 가맹점 수 변화와 맞지 않는 값({cell('F.mismatch', codes.get('flow_mismatch', 0))}개 브랜드)에는 “{CHECK_NOTE}”이라고 붙입니다. 이런 값이 하나라도 있는 브랜드는 {cell('F.needs_check', sum(any(flagged(b, f['field']) for f in b['flags']) for b in d['brands']))}개입니다. 표시한 값은 질문 문장, 준비 자금 견주기, 차례 세우기에 쓰지 않습니다.</p></section>
 <section><h2>이름 잇기</h2>
 <p>AI 답의 이름과 공정위 등록 이름이 띄어쓰기와 기호를 빼고 똑같을 때만 이었습니다. 표기가 다른 {cell('F.alias', alias)}개는 법인 이름을 보고 손으로 이었습니다. AI 답에 나온 브랜드 {cell('F.named', len(d['brands']) + len(d['unmatched']))}개 중 {cell('F.all', len(d['brands']))}개가 이어졌습니다. 브랜드 페이지에 등록 이름과 법인 이름을 함께 적었으니 상담하는 곳이 맞는지 보세요.</p>
 <details><summary>잇지 못한 이름(세 편 이상 나온 것)</summary><p>가맹을 받지 않거나 다른 이름으로 등록된 곳일 수 있습니다.</p><ul class="inline">{miss}</ul></details></section>
@@ -579,7 +618,7 @@ def build_about():
 <p>AI가 “창업비용”이나 “부담금”이라 부른 금액 {cell('F.cost_n', st['n'])}개 가운데 {cell('F.cost_same', st['same'])}개는 신고 자료와 1% 안에서 같습니다. “총 투자비용”이라 부른 금액 {cell('F.invest_n', inv['n'])}개는 신고 자료의 {cell('F.invest_ratio', f"{inv['ratio_median']:.2f}")}배(가운데값)입니다. 표본이 작고, 범위가 다른 비용일 수 있어 틀렸다고 볼 수는 없습니다.</p></section>
 <section><h2>점주에게 물을 말</h2>
 <p>사람이 쓴 문장 틀에 브랜드 숫자를 넣어 만듭니다. 다섯 가지는 늘 묻고 나머지는 숫자에 따라 더합니다.</p>
-<ul class="plain"><li>명의 변경이 가맹점의 5% 이상이거나 AI가 폐점률이 낮다고 한 브랜드: 넘겨받은 가게인지 맨 먼저 묻습니다.</li><li>평균매출이 적혀 있는 브랜드: 그 금액을 말하고 견주어 묻습니다.</li><li>새로 연 곳이 가맹점의 15% 이상: 가까이에 같은 브랜드가 생겼는지 묻습니다.</li><li>끝난 계약이 5% 이상이거나 명의 변경보다 많음, 또는 종료·신규 값이 가맹점 수와 맞지 않음: 그만둔 가게를 아는지 묻습니다.</li><li>가맹점이 10곳 미만이거나 두 해 이어 줄어듦: 약속한 지원을 받았는지 묻습니다.</li></ul>
+<ul class="plain"><li>끝난 계약이 명의 변경보다 많은 브랜드: 그만둔 가게를 아는지 맨 먼저 묻습니다. 다만 AI가 폐점률이 낮다고 한 브랜드는 넘겨받은 가게인지부터 묻습니다. 종료·신규 값이 가맹점 수와 맞지 않는 브랜드에서는 끝난 계약 수를 순서에 쓰지 않습니다.</li><li>그 밖에 명의 변경이 가맹점의 5% 이상이거나 AI가 폐점률이 낮다고 한 브랜드: 넘겨받은 가게인지 맨 먼저 묻습니다.</li><li>평균매출이 적혀 있는 브랜드: 그 금액을 말하고 견주어 묻습니다.</li><li>새로 연 곳이 가맹점의 15% 이상: 가까이에 같은 브랜드가 생겼는지 묻습니다.</li><li>끝난 계약이 5% 이상이거나 명의 변경보다 많음, 또는 종료·신규 값이 가맹점 수와 맞지 않음: 그만둔 가게를 아는지 묻습니다.</li><li>가맹점이 10곳 미만이거나 두 해 이어 줄어듦: 약속한 지원을 받았는지 묻습니다.</li></ul>
 <h3>되물을 말 세 가지</h3>
 <p>질문마다 되물을 까닭이 되는 답(더 적음, 많이 더 들었음, 넘겨받았음 등)을 한 점주의 비율에 질문의 무게를 곱해 큰 것부터 세 개를 고릅니다. 답이 모자라면 신고 숫자로 만든 질문으로 채우고 그렇게 적습니다. 점수나 등급은 매기지 않습니다.</p></section>
 <section><h2>날짜 세기</h2>

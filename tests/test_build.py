@@ -3,6 +3,7 @@
 질문 규칙은 답 편수를 data/brands.json에서 읽으므로 그 파일이 있어야 이 테스트가 돈다.
 질문 문장은 바뀔 수 있어서 문장 전체가 아니라 '어떤 숫자가 있을 때 질문이 나오는가'를 본다.
 """
+import re
 import sys
 import unittest
 from pathlib import Path
@@ -118,6 +119,19 @@ class Questions(unittest.TestCase):
             self.assertTrue(why.strip() and ask.strip())
 
 
+class Notes(unittest.TestCase):
+    def test_every_note_becomes_a_sentence_with_same_numbers(self):
+        notes = {f["text"] for b in build_site.load()["brands"] for f in b["flags"]}
+        for t in notes:
+            said = build_site.note_text(t)
+            self.assertTrue(said.endswith("."), t)
+            self.assertNotRegex(said, "중앙값|부담금|없음\\.$|있음\\.$")
+            self.assertLessEqual(set(re.findall(r"[\d,.]*\d", said)), set(re.findall(r"[\d,.]*\d", t)))
+
+    def test_dots_stay_with_the_word_before(self):
+        self.assertEqual(build_site.tidy_dots("<p title='가·나'>가·나 · 다</p><blockquote>가·나</blockquote>"), "<p title='가·나'>가\u2060·나\u00a0· 다</p><blockquote>가·나</blockquote>")
+
+
 class OwnerQuestions(unittest.TestCase):
     def ids(self, **change):
         return [q["id"] for q in build_site.owner_questions(brand(**change))]
@@ -136,6 +150,8 @@ class OwnerQuestions(unittest.TestCase):
         self.assertIn("near", self.ids(new=15))
         self.assertNotIn("near", self.ids(new=14))
         self.assertIn("quit", self.ids(cancel=5))
+        self.assertEqual(self.ids(cancel=9, chg=5)[0], "quit")  # 끝난 계약이 더 많으면 그만둔 가게부터
+        self.assertEqual(self.ids(cancel=5, chg=9)[0], "own")
         self.assertNotIn("quit", self.ids())
         self.assertIn("help", self.ids(stores=9))
         self.assertNotIn("help", self.ids())

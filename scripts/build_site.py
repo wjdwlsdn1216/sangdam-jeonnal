@@ -13,7 +13,8 @@ from urllib.parse import quote
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import site_pages as pages  # noqa: E402
-from site_core import OUT, SITE_URL, SRC, load, sector_slug, won  # noqa: E402,F401
+from site_core import OUT, SITE_URL, SRC, load, sector_slug, tidy_dots, won  # noqa: E402,F401
+from site_pages import note_text  # noqa: E402,F401
 from site_og import og_images  # noqa: E402
 from site_questions import lead_said, low_close, number_line, owner_questions, practice_data, questions_for, request_text  # noqa: E402,F401
 

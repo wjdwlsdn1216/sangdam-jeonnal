@@ -47,9 +47,13 @@
       .filter(function (c) { return c.owners.length || c.docs.info || c.docs.list || c.docs.contract; }).sort(function (a, b) { return b.at - a.at; });
   }
   function done(c) { return c.owners.filter(function (o) { return o.status === "done"; }).length; }
-  function tabs(n, just) {
+  // 쪽지 열 장. owners를 주면(통화 화면만) 적은 가게의 쪽지에 상호가 적히고, 마친 가게의 쪽지가 뜯긴다. 없으면 앞에서부터 n장이 뜯긴다
+  function tabs(n, just, owners) {
     var h = "";
-    for (var i = 0; i < 10; i++) h += '<li class="' + (i < n ? "torn" : "") + (just === i ? " tearing" : "") + '"><span>010-<b>○○○○</b>-<b>○○○○</b></span></li>';
+    for (var i = 0; i < 10; i++) {
+      var o = owners && owners[i], torn = owners ? o && o.status === "done" : i < n, name = o ? o.name || "점주 " + (i + 1) : "";
+      h += '<li class="' + (torn ? "torn" : "") + (just === i ? " tearing" : "") + '"' + (just === i ? ' data-name="' + esc(name) + '"' : "") + ">" + (o ? '<span class="shop">' + esc(name) + "</span>" : "<span>010-<b>○○○○</b>-<b>○○○○</b></span>") + "</li>";
+    }
     return '<ol class="tabs" aria-hidden="true">' + h + "</ol>";
   }
 
@@ -198,6 +202,10 @@
     return fetch(path, ctl ? { signal: ctl.signal } : {}).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }).then(function (d) { end(); return d; }, function (e) { end(); throw e; });
   }
 
+  var shut = [];
+  window.addEventListener("beforeprint", function () { shut = $$("details.rest:not([open])"); shut.forEach(function (d) { d.open = true; }); });
+  window.addEventListener("afterprint", function () { shut.forEach(function (d) { d.open = false; }); });
+
   window.YT = { BASE: BASE, WEEK: WEEK, $: $, $$: $$, esc: esc, store: store, blocked: function () { return warned; }, getCase: getCase, saveCase: saveCase, allCases: allCases, done: done, tabs: tabs, copy: copy, plan: plan, leftText: leftText, bindDates: bindDates, loadJSON: loadJSON, icsText: icsText };
 
   // ── 나란히 보기에 담기(세 개까지)
@@ -268,7 +276,7 @@
   var list = $("#brand-list");
   if (list) {
     var rows = $$("li", list), fName = $("#f-name"), fSec = $("#f-sector"), fSort = $("#f-sort"), more = $("#f-more"), status = $("#f-status"), first = status.textContent, all = false;
-    var section = $("#brand-section"), slot = $("#found-slot"), low = $("#sector-slot"), home = document.createComment("list");
+    var section = $("#brand-section"), slot = $("#found-slot"), filters = $(".filters"), home = document.createComment("list");
     section.parentNode.insertBefore(home, section);
     var missing = JSON.parse($("#missing").textContent), WHYNOT = { no_match: "공정위 가맹 자료에서 같은 이름을 찾지 못했습니다", not_in_2025: "공정위 2025년 자료에는 없습니다", other_category: "공정위 자료에 외식이 아닌 업종으로 적혀 있습니다" };
     var dist = function (a, b) { // 편집 거리
@@ -276,15 +284,19 @@
       for (i = 1; i <= a.length; i++) { var prev = row[0]; row[0] = i; for (j = 1; j <= b.length; j++) { var t = row[j]; row[j] = Math.min(row[j] + 1, row[j - 1] + 1, prev + (a[i - 1] === b[j - 1] ? 0 : 1)); prev = t; } }
       return row[b.length];
     };
+    var object = function (name) { // 을/를. 한글로 끝나지 않으면 둘 다 적는다
+      var c = name.charCodeAt(name.length - 1); return c >= 0xAC00 && c <= 0xD7A3 ? ((c - 0xAC00) % 28 ? "을" : "를") : "을(를)";
+    };
     var hint = function (word) { // 결과가 없을 때: AI 답에는 나오지만 빠진 이름, 비슷한 이름
       var h = "", out = word.length < 2 ? [] : missing.filter(function (m) { return m[3].some(function (k) { return k.indexOf(word) >= 0 || k.length > 2 && word.indexOf(k) >= 0; }); }).slice(0, 2);
       out.forEach(function (m) { h += "<p><b>" + esc(m[0]) + "</b>: AI 답 " + m[1] + "편에 나오지만 " + WHYNOT[m[2]] + ".</p>"; });
       if (!out.length && word.length > 1) {
         var near = rows.map(function (r) { return { r: r, d: Math.min.apply(null, r.dataset.key.split(" ").map(function (k) { return dist(word, k); })) }; })
           .filter(function (x) { return x.d <= (word.length < 4 ? 1 : 2); }).sort(function (a, b) { return a.d - b.d; }).slice(0, 3);
-        if (near.length) h += '<p class="near">혹시 ' + near.map(function (x) { return '<a href="' + esc($("a", x.r).getAttribute("href")) + '">' + esc(x.r.dataset.name) + "</a>"; }).join(" ") + " 찾으셨나요?</p>";
+        if (near.length) h += '<p class="near">' + near.map(function (x) { return '<a href="' + esc($("a", x.r).getAttribute("href")) + '">' + esc(x.r.dataset.name) + "</a>"; }).join(", ") + object(near[near.length - 1].r.dataset.name) + " 찾으셨나요?</p>";
       }
       $("#f-hint").innerHTML = h;
+      $("#f-none").hidden = h.indexOf('class="near"') >= 0; // 비슷한 이름이 있으면 없다는 말을 함께 하지 않는다
     };
     var remember = function () { // 뒤로 가기로 돌아왔을 때 찾던 말이 남게 주소에 적는다
       var u = new URLSearchParams(); if (fName.value.trim()) u.set("q", fName.value.trim()); if (fSec.value) u.set("s", fSec.value); if (fSort.value !== "last") u.set("o", fSort.value);
@@ -301,7 +313,9 @@
         if (sort === "cost") { var p = +a.dataset.cost || Infinity, q = +b.dataset.cost || Infinity; return p === q ? name(a, b) : p - q; } // 값이 없거나 이례적이면 맨 뒤
         return (sort === "name" ? 0 : by(sort)(a, b)) || name(a, b);
       });
-      var few = fName.value.trim() ? 6 : 12; // 이름으로 찾을 때는 아래의 업종 칸이 멀어지지 않게 적게 보인다
+      var few = fName.value.trim() ? 6 : 12; // 이름으로 찾을 때는 아래 내용이 멀어지지 않게 적게 보인다
+      if (hit.length === few + 1) few++; // 하나만 남으면 다 보여 준다
+      filters.hidden = !hit.length;
       rows.forEach(function (r) { r.classList.remove("on"); });
       hit.forEach(function (r, i) { list.appendChild(r); r.classList.toggle("on", all || i < few); });
       list.classList.add("ready");
@@ -310,8 +324,8 @@
       more.hidden = all || hit.length <= few;
       more.textContent = "더 보기(" + (hit.length - few) + "개 남음)";
       status.textContent = active ? "찾은 브랜드 " + hit.length + "개" : sort === "last" ? first : { name: "가나다순입니다.", chg: "명의 변경 비율이 높은 것부터입니다. 가맹점 10곳 미만은 뒤에 둡니다. 비율이 높다고 나쁜 브랜드라는 뜻이 아닙니다.", out: "끝난 계약 비율이 높은 것부터입니다. 가맹점 10곳 미만이거나 값이 이례적이면 뒤에 둡니다.", cost: "신고된 창업 비용이 적은 것부터입니다. 값이 이례적이거나 비어 있으면 뒤에 둡니다.", stores: "가맹점이 많은 것부터입니다." }[sort];
-      // 이름으로 찾으면 검색 칸 바로 아래, 업종만 고르면 업종 칸 바로 아래에 결과를 놓는다
-      var place = fName.value.trim() ? slot : active ? low : null;
+      // 이름으로 찾으면 결과를 검색 칸 바로 아래에 놓는다. 업종만 고르면 목록 자리에서 거른다
+      var place = fName.value.trim() ? slot : null;
       if (place && section.parentNode !== place) place.appendChild(section);
       if (!place && section.parentNode !== home.parentNode) home.parentNode.insertBefore(section, home.nextSibling);
     };
@@ -353,11 +367,15 @@
       var c = getCase(s), pick = function (id, v) { var got = c.owners.filter(function (o) { return o.status === "done" && o.answers && o.answers[id] && o.answers[id] !== "skip"; }); return got.length ? got.filter(function (o) { return o.answers[id] === v; }).length + "명 / 답한 " + got.length + "명" : "아직 없음"; };
       return [["내가 전화한 점주", done(c) ? done(c) + "명" : "아직 없음"], ["가게를 넘겨받았다고 함", pick("own", "took")], ["매출이 더 적다고 함", pick("sales", "less")], ["다시 하겠다고 함", pick("again", "yes")]];
     };
+    var spoken = function (html) { var d = document.createElement("div"); d.innerHTML = html; var c = $(".cl", d); return c ? c.textContent : ""; };
     var render = function () {
+      $("#budget-box").hidden = true;
       slugs = slugs.filter(function (s, i) { return DATA[s] && slugs.indexOf(s) === i; }).slice(0, 3);
       if (!slugs.length) { box.innerHTML = empty; note.textContent = asked ? "주소에 적힌 브랜드를 찾지 못했습니다." : ""; return; }
       var bs = slugs.map(function (s) { return DATA[s]; }), called = slugs.some(function (s) { return done(getCase(s)); });
       var rows = bs[0].rows.map(function (r, i) { return [r[0], bs.map(function (b) { return b.rows[i] ? b.rows[i][1] : "-"; })]; });
+      rows[0][1] = rows[0][1].map(function (v, i, all) { var s = spoken(v); return s && all.slice(0, i).some(function (x) { return spoken(x) === s; }) ? "왼쪽과 같은 문장" : v; });
+      $("#budget-box").hidden = false;
       if (called) { var t = slugs.map(tally); rows = rows.concat(t[0].map(function (r, i) { return [r[0], t.map(function (x) { return x[i][1]; })]; })); }
       box.innerHTML = '<div class="cmp-wrap"><table class="cmp n' + bs.length + '"><caption class="sr">담은 브랜드 비교</caption><thead><tr><th scope="col"><span class="sr">항목</span></th>' + bs.map(function (b, i) { return '<th scope="col"><a href="' + esc(b.url) + '">' + esc(b.name) + '</a><button type="button" class="ghost rm" data-slug="' + esc(slugs[i]) + '" aria-label="' + esc(b.name) + ' 빼기">빼기</button></th>'; }).join("") + "</tr></thead><tbody>" +
         rows.map(function (r) { var sub = r[0].indexOf("- ") === 0; return "<tr" + (sub ? ' class="sub"' : r[0] === "AI가 한 말" ? ' class="saidrow"' : "") + '><th scope="row">' + esc(sub ? r[0].slice(2) : r[0]) + "</th>" + r[1].map(function (v) { return "<td>" + (r[0] === "AI가 한 말" ? "<div>" + v + "</div>" : v) + "</td>"; }).join("") + "</tr>"; }).join("") +

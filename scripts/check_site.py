@@ -205,7 +205,12 @@ def expected_numbers(b):
 
 
 def flagged(b, field):
-    return any(x["level"] == "check" and x["field"] == field for x in b.get("flags", []))
+    return any(odd_flag(x) and x["field"] == field for x in b.get("flags", []))
+
+
+def odd_flag(x):
+    """확인 표시를 붙여야 하는 값: 확인(check) 단계이거나 평균매출이 업종 가운데값보다 지나치게 큰 것."""
+    return x["level"] == "check" or x.get("code") == "sales_very_high"
 
 
 COUNTS = ("stores", "new", "end", "cancel", "chg", "out")
@@ -248,7 +253,7 @@ def fact_values(data):
            "F.disclosure": next((x["count"] for x in F.get("terms", []) if x["label"] == "정보공개서"), None), "F.ftc_cited": src.get("ftc_disclosure_answers"), "F.ftc_in_text": src.get("ftc_url_in_text_answers")}
     brands, unmatched, money = data["brands"], data.get("unmatched", []), F.get("money_checks", {})
     out |= {"F.all": len(brands), "F.named": len(brands) + len(unmatched), "F.alias": sum(b.get("match") == "alias" for b in brands), "F.questions": len(data["questions"]), "F.eatout": data.get("ftc_eatout_brands"),
-            "F.last": sum(b["by_week"][-1]["startup"] > 0 for b in brands if b.get("by_week")), "F.needs_check": sum(any(x["level"] == "check" for x in b.get("flags", [])) for b in brands),
+            "F.last": sum(b["by_week"][-1]["startup"] > 0 for b in brands if b.get("by_week")), "F.needs_check": sum(any(odd_flag(x) for x in b.get("flags", [])) for b in brands),
             "F.mismatch": sum(any(x.get("code") == "flow_mismatch" for x in b.get("flags", [])) for b in brands),
             "F.cost_n": money.get("cost_startup", {}).get("n"), "F.cost_same": money.get("cost_startup", {}).get("same"), "F.invest_n": money.get("cost_total_invest", {}).get("n")}
     low = {c["slug"] for c in F.get("low_close_claims", []) if "내세우" not in c["text"]}
@@ -358,6 +363,7 @@ def check_values(rep, pages, files, data):
         bad = [f"{x}편" for x in re.findall(r"(?<![\d,])(\d[\d,]*)편", text) if x not in ok]
         stars = [b for b in brands if any(c[0] == b["slug"] and c[1] == "chg" for c in p.cells)]
         count = {"10", "100", "1,000", facts["F.stores"], facts["F.out"], facts["F.chg"]} | {f"{v:,}" for b in stars for v in (b["stores"], b["chg"], b["end"] + b["cancel"])} | {"999"}
+        count |= {f"{count_of(b, k) / b['stores'] * 100:.1f}" for b in stars if b["stores"] for k in ("out", "chg")}  # 전단지의 "100곳으로 줄이면"
         count |= {f"{sum(b[k] for b in brands if b.get('startup') for k in ks) / int(facts['F.stores'].replace(',', '')) * 100:.0f}" for ks in (("end", "cancel"), ("chg",))}
         bad += [f"{x}곳" for x in COUNT.findall(text) if x not in count]
         for x in re.findall(r"([\d,]+) ÷ 366일", text):
