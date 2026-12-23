@@ -3,7 +3,7 @@
 프랜차이즈 본사가 줘야 하는 점주 전화번호 열 개를 받아 내고, 열 통을 걸고, 답을 한 장 장부로 모으는 사이트입니다. 가맹 상담을 앞둔 예비 점주가 씁니다.
 
 - 배포 주소: https://wjdwlsdn1216.github.io/sangdam-jeonnal/
-- 시연 영상(주소는 올린 뒤 바뀜): https://www.youtube.com/watch?v=NCfQxnTmUlY
+- 시연 영상: https://www.youtube.com/watch?v=MP3m1IB7kIA (2분 50초, 다시 찍기 `python scripts/demo_video.py`)
 - 주간 갱신 실행 기록: [주간 갱신과 배포, 2026-12-23](https://github.com/wjdwlsdn1216/sangdam-jeonnal/actions/runs/51349331005) (GenRank에서 자료를 다시 받아 만들고 배포한 실행, 그 실행이 남긴 커밋 `7068c0e`)
 - GenRank.com 개발·영상 공모전 2027 개발 트랙 출품작. AI 답 자료 출처: [GenRank.com](https://www.genrank.com)
 
