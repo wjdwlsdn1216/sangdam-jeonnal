@@ -1,33 +1,36 @@
-// 열 통: 통화 화면(/call/)과 결과 화면(/note/).
+// 열 통: 통화 화면(/call/)과 장부 화면(/note/).
 (function () {
   "use strict";
   var Y = window.YT, $ = Y.$, $$ = Y.$$, esc = Y.esc, BASE = Y.BASE;
   var query = new URLSearchParams(location.search), slug = query.get("b"), D = null, C = null;
-  var FAKE = slug === "practice", TRY = FAKE || query.get("practice") === "1"; // FAKE: 지어낸 가게, TRY: 연습(실제 브랜드의 질문으로 하는 연습도 들어간다)
+  var TRY = query.get("practice") === "1"; // 연습: 실제 브랜드의 질문을 쓰고, 답은 사용자가 누른다. 지어낸 답은 어디에도 없다
   var root = $("#call") || $("#note"), app = $("#call-app") || $("#note-app"), dir = root.dataset.dir, onCall = root.id === "call";
-  var link = function (path, s) { return BASE + path + "?b=" + encodeURIComponent(s || slug) + (!s && TRY && !FAKE ? "&practice=1" : ""); };
+  var link = function (path, s) { return BASE + path + "?b=" + encodeURIComponent(s || slug) + (!s && TRY ? "&practice=1" : ""); };
   var STATUS = { done: "통화함", noanswer: "안 받음", refused: "거절함" };
   var pretty = window.YTPaste.pretty, okPhone = window.YTPaste.okPhone;
   var NOTREAL = "연습입니다. 실제 점주 답이 아닙니다.";
+  var ownerName = Y.ownerName, to = Y.to, still = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var blank = $(".book", app) ? $(".book", app).outerHTML : ""; // 첫 HTML에 든 빈 장부
 
   function save() { // 날짜는 다른 화면에서만 고치므로, 저장된 것을 그대로 둔다(두 탭에서 덮어쓰지 않게)
     C.docs = Y.getCase(slug, D.name, TRY).docs;
     Y.saveCase(C, TRY);
   }
   function focusOn(sel) { var h = $(sel, app); if (h) { h.setAttribute("tabindex", "-1"); h.focus({ preventScroll: true }); } window.scrollTo(0, 0); }
-  function to(o, i) { return ownerName(o, i) + (!o.name || TRY || /(점주|사장|님|씨)$/.test(o.name) ? "에게" : "에"); } // 가게에는 "에", 사람에게는 "에게"
-  function ownerName(o, i) { return o.name || "점주 " + (i + 1); }
 
   // ══ 통화 화면
   var note = "", nearForm = false, adding = "", asking = -1, gone = null, inside = false; // note: 한 번 보여 줄 안내(nearForm이면 적는 칸 옆, 아니면 큰 전화 단추 위), asking: 지울지 묻는 줄, gone: 방금 지운 점주, inside: 통화 화면에 들어와 있음
-  function nextIndex() {
-    var i = C.owners.findIndex(function (o) { return !o.status; });
-    return i >= 0 ? i : C.owners.findIndex(function (o) { return o.status === "noanswer"; });
-  }
+  function nextIndex() { return Y.nextIndex(C); }
   function banner() {
-    return !TRY ? "" : '<p class="practice"><b>' + NOTREAL + "</b> " + (FAKE ? "연습분식과 점주, 답, 숫자는 모두 지어낸 것이고 전화는 걸리지 않습니다." : esc(D.name) + "의 AI 문장, 신고 숫자, 질문은 실제 자료이고 답은 내가 눌러 본 것입니다. 전화는 걸리지 않습니다.") + "</p>";
+    return !TRY ? "" : '<p class="practice"><b>' + NOTREAL + "</b> " + esc(D.name) + "의 AI 문장, 신고 숫자, 질문은 실제 자료이고 답은 내가 눌러 본 것입니다. 전화는 걸리지 않습니다." + "</p>";
   }
-  function blankOwners() { return (FAKE ? D.script : Array.from({ length: 10 }, function (x, i) { return { name: "연습 " + (i + 1) }; })).map(function (o) { return { name: o.name, phone: "", status: "", answers: {}, memo: "" }; }); }
+  function blankOwners() { return Array.from({ length: 10 }, function () { return { name: "", phone: "", status: "", answers: {}, memo: "" }; }); }
+  // 명단을 넣은 바로 뒤에 받은 날을 묻는다. 이 날짜로 계약할 수 있는 날을 센다
+  function askDate() {
+    if (TRY || !C.owners.length || Y.getCase(slug, D.name).docs.list) return "";
+    return '<div class="got"><p><b>이 명단은 언제 받았나요?</b> 받은 날의 다음 날부터 14일을 셉니다.</p><p class="actions"><button type="button" class="ghost" id="got-today">오늘</button><button type="button" class="ghost" id="got-other">다른 날</button><label id="got-pick" hidden>받은 날<input type="date" id="got-date"></label></p></div>';
+  }
+  function gotList(day) { var c = Y.getCase(slug, D.name); c.name = D.name; c.docs.list = day; Y.saveCase(c); C.docs = c.docs; viewList(); var h = $(".count", app); if (h) { h.tabIndex = -1; h.focus({ preventScroll: true }); } }
   function smsHref() { return "sms:?&body=" + encodeURIComponent(D.request); }
 
   function viewList(just) {
@@ -42,15 +45,15 @@
     var room = 10 - C.owners.length, none = !C.owners.length;
     if (!room) nearForm = false;
     var says = '<p class="msg-line" id="list-msg" role="status">' + (nearForm ? "" : esc(note)) + (gone ? ' <button type="button" class="ghost" id="undo">되돌리기</button>' : "") + "</p>";
-    var ask = none && !TRY ? '<section class="first"><h2>명단이 아직 없나요?</h2><p>본사가 줘야 하는 문서입니다. 받을 문서와 법 조항을 적은 문자를 만들어 두었습니다.</p><p class="actions"><a class="btn big" id="ask-list" href="' + esc(smsHref()) + '">명단 달라고 문자 보내기</a><button type="button" class="ghost" id="ask-copy">문자 복사</button><span class="copied" role="status"></span></p><p class="src"><a href="' + BASE + "/brand/" + encodeURIComponent(slug) + '/#request">보낼 글 먼저 보기</a> · <a href="' + link("/call/") + '&practice=1">명단 없이 연습 통화</a></p></section>' : "";
+    var ask = none && !TRY ? '<section class="first"><h2>먼저 번호 열 개를 받으세요</h2><p>본사가 줘야 하는 문서에 가까운 점주 열 명의 번호가 있습니다. 받을 문서와 법 조항을 적은 문자를 만들어 두었습니다.</p><p class="actions"><a class="btn big" id="ask-list" href="' + esc(smsHref()) + '">번호 열 개 달라고 문자 보내기</a><button type="button" class="ghost" id="ask-copy">문자 복사</button><span class="copied" role="status"></span></p><p class="src"><a href="' + BASE + "/brand/" + encodeURIComponent(slug) + '/#request">보낼 글 먼저 보기</a> · <a href="' + link("/call/") + '&practice=1">명단 없이 연습 통화</a></p></section>' : "";
     var forms = TRY ? "" : room > 0 ? '<section class="add"><h2>' + (none ? "받았으면 옮겨 적으세요" : "점주 더 적기(" + room + "명 남음)") + "</h2>" +
-      '<form id="one"><label>상호<input name="name" autocomplete="off" maxlength="30" placeholder="강남점"></label><label>전화번호<input name="phone" type="tel" inputmode="tel" autocomplete="off" placeholder="02-000-0000"></label><button>한 명 적기</button></form>' +
-      '<details' + (adding ? " open" : "") + '><summary>명단을 통째로 붙여 넣기</summary><label for="paste">한 줄에 한 곳씩이면 가장 잘 읽습니다. 상호와 전화번호가 있으면 됩니다.</label><textarea id="paste" rows="5" placeholder="1. 강남점, 서울 강남구, 02-000-0000">' + esc(adding) + '</textarea><button type="button" id="paste-go">명단 넣기</button></details>' +
+      '<form id="one"><label>상호<input name="name" autocomplete="off" maxlength="30"></label><label>전화번호<input name="phone" type="tel" inputmode="tel" autocomplete="off"></label><button>한 명 적기</button></form>' +
+      '<details' + (adding ? " open" : "") + '><summary>명단을 통째로 붙여 넣기</summary><label for="paste">한 줄에 한 곳씩이면 가장 잘 읽습니다. 상호와 전화번호가 있으면 됩니다.</label><textarea id="paste" rows="5" placeholder="1. 가게 이름, 주소, 전화번호">' + esc(adding) + '</textarea><button type="button" id="paste-go">명단 넣기</button></details>' +
       '<p class="msg-line" id="add-msg" role="status">' + (nearForm ? esc(note) : "") + '</p><p class="src">상호와 번호는 이 기기에만 저장됩니다. 주소, 복사, 인쇄에 들어가지 않습니다.</p></section>' : "";
-    app.innerHTML = banner() + '<header class="call-head"><h2>' + esc(D.name) + '</h2><p class="count"><b>' + n + "</b>통 했고 " + left + "통 남았습니다" + (p && !TRY ? "<br>" + Y.leftText(p) : "") + "</p></header>" + Y.tabs(n, just, C.owners) + ask + says +
+    app.innerHTML = banner() + '<header class="call-head"><h2>' + esc(D.name) + '</h2><p class="count"><b>' + n + "</b>통 했고 " + left + "통 남았습니다" + (p && !TRY ? '<br><span class="open-day">' + esc(Y.openText(p) || Y.leftText(p)) + "</span>" : "") + "</p></header>" + Y.tabs(n, just, C.owners) + ask + says + askDate() +
       (next >= 0 ? '<p class="actions"><button type="button" class="big go" data-i="' + next + '">' + esc(to(C.owners[next], next)) + (TRY ? " 걸어 보기" : " 전화하기") + "</button></p>" : "") +
-      (n || FAKE ? '<p class="actions">' + (n ? '<a class="btn to-note ' + (next >= 0 ? "ghost" : "neon") + '" href="' + link("/note/") + '">되물을 말 보기</a>' : "") + (FAKE && next >= 0 ? '<button type="button" class="ghost" id="fill">' + (n ? "남은 통화" : "열 통") + " 한꺼번에 채우기</button>" : "") + "</p>" : "") +
-      (rows ? '<ol class="owners">' + rows + "</ol>" : "") + forms + (TRY ? '<p class="actions"><button type="button" class="ghost" id="restart">연습 처음부터</button><a class="btn ghost" href="' + BASE + (FAKE ? '/#finder">내 브랜드 찾기' : "/call/?b=" + encodeURIComponent(slug) + '">연습 끝내고 진짜로 시작하기') + "</a></p>" : "");
+      (n ? '<p class="actions"><a class="btn to-note ' + (next >= 0 ? "ghost" : "neon") + '" href="' + link("/note/") + '">장부 보기</a></p>' : "") +
+      (rows ? '<ol class="owners">' + rows + "</ol>" : "") + forms + (TRY ? '<p class="actions"><button type="button" class="ghost" id="restart">연습 처음부터</button><a class="btn ghost" href="' + BASE + "/call/?b=" + encodeURIComponent(slug) + '">연습 끝내고 진짜로 시작하기</a></p>' : "");
     note = ""; nearForm = false;
   }
   function add(list) {
@@ -88,13 +91,13 @@
     if (step < 0) {
       body = (TRY ? "" : tel) + '<div class="card-q"><p class="step">첫마디</p><h2>“안녕하세요. ' + esc(D.name) + " 가맹을 알아보는 사람입니다. " + "본사가 준 가까운 가맹점 명단을" + ' 보고 전화드렸어요. 3분만 여쭤봐도 될까요?”</h2></div><div class="opts"><button type="button" id="begin">받았어요, 질문 시작</button><button type="button" class="ghost st" data-s="noanswer">안 받음</button><button type="button" class="ghost st" data-s="refused">거절함</button></div>';
     } else if (step < qs.length) {
-      var q = qs[step], line = FAKE && D.script[i] && D.script[i].lines[q.id];
-      body = '<div class="step-line"><p class="step">질문 ' + (step + 1) + " / " + qs.length + '</p><span class="so-far" aria-hidden="true">' + qs.map(function (x, k) { return k <= step ? '<i class="on"></i>' : "<i></i>"; }).join("") + '</span></div><div class="card-q"><h2>' + esc(q.ask) + "</h2>" + (line ? '<p class="fake-line"><small>' + esc(ownerName(o, i)) + "(지어낸 답)</small>“" + esc(line) + "”</p>" : '<p class="q-why">' + esc(q.why) + "</p>") + '</div><div class="opts" role="group" aria-label="답">' +
+      var q = qs[step];
+      body = '<div class="step-line"><p class="step">질문 ' + (step + 1) + " / " + qs.length + '</p><span class="so-far" aria-hidden="true">' + qs.map(function (x, k) { return k <= step ? '<i class="on"></i>' : "<i></i>"; }).join("") + '</span></div><div class="card-q"><h2>' + esc(q.ask) + "</h2>" + '<p class="q-why">' + esc(q.why) + "</p>" + '</div><div class="opts" role="group" aria-label="답">' +
         q.opts.map(function (x) { return '<button type="button" class="ans" data-v="' + x.v + '" aria-pressed="' + (o.answers[q.id] === x.v) + '">' + esc(x.t) + "</button>"; }).join("") + '</div><div class="move"><button type="button" class="ghost" id="prev">' + (fixing && !step ? "그만 고치기" : "이전") + '</button><button type="button" class="ghost" id="skip">' + (o.answers[q.id] ? "다음" : "건너뛰기") + "</button></div>" + redial + memo(o);
     } else {
       body = '<p class="step">마지막</p><div class="card-q given-head"><h2>“도와주셔서 고맙습니다. 장사 잘되세요.”</h2></div><div class="opts"><button type="button" class="neon" id="finish">' + (fixing ? "고친 답 저장" : "통화 마치고 쪽지 뜯기") + '</button></div><div class="move"><button type="button" class="ghost" id="prev">이전</button></div>' + answersOf(o) + memo(o);
     }
-    app.innerHTML = (TRY ? '<p class="practice"><b>' + NOTREAL + "</b></p>" : "") + top + body;
+    app.innerHTML = (TRY ? '<p class="practice line">' + NOTREAL + "</p>" : "") + top + body;
     focusOn(".card-q h2");
   }
   function memo(o) { return '<label class="memo">메모(이 기기에만 남고 복사에 들어가지 않음)<textarea id="memo" rows="2">' + esc(o.memo) + "</textarea></label>"; }
@@ -102,10 +105,12 @@
     return '<dl class="given">' + D.q.map(function (q) { var x = q.opts.filter(function (y) { return y.v === (o.answers || {})[q.id]; })[0]; return "<div><dt>" + esc(q.ask) + "</dt><dd>" + (x ? esc(x.t) : "묻지 않음") + "</dd></div>"; }).join("") + "</dl>";
   }
   function viewDone(i) {
-    var n = Y.done(C), next = nextIndex(), o = C.owners[i];
+    var n = Y.done(C), next = nextIndex();
     document.body.classList.remove("in-call");
-    app.innerHTML = banner() + '<header class="call-head"><h2>쪽지 한 장을 뜯었습니다</h2><p class="count"><b>' + n + "</b>통 했습니다. " + (n < 10 ? 10 - n + "통 남았습니다." : "열 통을 모두 했습니다.") + "</p></header>" + Y.tabs(n, i, C.owners) +
-      '<p class="actions after-tear">' + (next >= 0 ? '<button type="button" class="go" data-i="' + next + '">' + esc(to(C.owners[next], next)) + " 이어서 걸기</button>" : "") + '<a class="btn to-note ' + (next >= 0 ? "ghost" : "neon") + '" href="' + link("/note/") + '">되물을 말 보기</a></p><section class="slip" aria-label="뜯어 낸 쪽지"><h3>' + esc(ownerName(o, i)) + "</h3>" + answersOf(o) + '</section><p class="actions"><button type="button" class="ghost" id="copy-now">지금까지 정리 복사</button><button type="button" class="ghost" id="back">명단으로</button><span class="copied" role="status"></span></p>';
+    app.innerHTML = banner() + '<header class="call-head"><h2>' + (n < 10 ? "쪽지 한 장이 장부에 붙었습니다" : "열 통을 모두 했습니다") + '</h2><p class="count"><b>' + n + "</b>통 했습니다" + (n < 10 ? ". " + (10 - n) + "통 남았습니다." : ".") + "</p></header>" + Y.tabs(n, i, C.owners) +
+      '<p class="actions after-tear">' + (next >= 0 ? '<button type="button" class="go" data-i="' + next + '">' + esc(to(C.owners[next], next)) + " 이어서 걸기</button>" : "") + '<a class="btn to-note ' + (next >= 0 ? "ghost" : "neon") + '" href="' + link("/note/") + '">장부 보기</a></p>' +
+      '<section class="sheetnow"><h2 class="sr">지금까지의 장부</h2>' + book(i) + '</section><p class="actions"><button type="button" class="ghost" id="back">명단으로</button></p>';
+    if (!still && navigator.vibrate) { try { navigator.vibrate(30); } catch (e) {} } // 뜯기는 느낌만 짧게
     focusOn(".call-head h2");
   }
   function startCall() {
@@ -120,7 +125,10 @@
       if (TRY && !C.owners.length) C.owners = blankOwners();
       if (mine && C.owners[cur]) C.owners[cur] = mine; else { inside = false; viewList(); }
     });
+    var go = +query.get("go") - 1; // 첫 화면의 "이어서 걸기"는 그 점주의 통화 화면으로 바로 온다
+    if (go >= 0 && C.owners[go]) { history.replaceState(null, "", link("/call/")); open(go); }
     app.addEventListener("click", function (ev) {
+      if (ev.target.closest("#ask-list")) { Y.markAsked(slug, D.name); C = Y.getCase(slug, D.name); }
       var go = ev.target.closest("a.to-note");
       if (go && Y.blocked()) { ev.preventDefault(); enter(viewNote); window.scrollTo(0, 0); return; } // 저장이 막혀 있으면 화면을 옮기지 않고 여기서 결과를 그린다
       var t = ev.target.closest("button"); if (!t) return;
@@ -145,13 +153,10 @@
       if (t.id === "prev") { if (!step && C.owners[cur].status === "done") viewGiven(cur); else viewCall(cur, step - 1); }
       if (t.id === "skip") viewCall(cur, step + 1);
       if (t.id === "finish") { var again = C.owners[cur].status === "done"; C.owners[cur].status = "done"; save(); if (again) viewGiven(cur); else viewDone(cur); }
-      if (t.id === "copy-now") Y.copy(plainText(), $(".copied", t.parentNode));
-      if (t.id === "ask-copy") Y.copy(D.request, $(".copied", t.parentNode));
+      if (t.id === "ask-copy") { Y.markAsked(slug, D.name); C = Y.getCase(slug, D.name); Y.copy(D.request, $(".copied", t.parentNode)); }
       if (t.id === "restart") { C.owners = blankOwners(); save(); viewList(); }
-      if (t.id === "fill") {
-        C.owners.forEach(function (o, i) { if (!o.status) { o.status = D.script[i].status || "done"; if (o.status === "done") o.answers = Object.assign({}, D.script[i].answers); } });
-        save(); if (Y.blocked()) { enter(viewNote); window.scrollTo(0, 0); } else location.href = link("/note/");
-      }
+      if (t.id === "got-today") gotList(Y.today());
+      if (t.id === "got-other") { $("#got-pick").hidden = false; $("#got-date").focus(); }
       if (t.id === "paste-go") {
         nearForm = false;
         var got = window.YTPaste.parse($("#paste").value), left = got.missed;
@@ -172,6 +177,7 @@
       add([{ name: name, phone: phone ? pretty(phone) : "" }]); nearForm = true; viewList();
       var i = $("#one input"); if (i) i.focus();
     });
+    app.addEventListener("change", function (ev) { if (ev.target.id === "got-date" && /^20\d\d-/.test(ev.target.value)) gotList(ev.target.value); });
     app.addEventListener("input", function (ev) { if (ev.target.id === "memo") { C.owners[cur].memo = ev.target.value; save(); } if (ev.target.id === "paste") adding = ev.target.value; });
   }
 
@@ -188,39 +194,59 @@
     all.filter(function (x) { return used.indexOf(x.q.id) < 0; }).sort(function (a, b) { return b.q.w - a.q.w || a.i - b.i; }).forEach(function (x) { if (hit.length < 3) hit.push({ id: x.q.id, from: "신고 숫자", text: x.q.none }); });
     return hit;
   }
+  // 장부. 질문마다 열 칸이고 세로로 같은 자리는 같은 점주다. fresh: 방금 붙은 점주
+  function kind(o, q) { // back 되물을 답, other 그 밖의 답, none 답하지 않음, "" 아직 안 건 전화
+    if (!o || o.status !== "done") return o && o.status === "refused" ? "none" : "";
+    var v = (o.answers || {})[q.id], x = q.opts.filter(function (y) { return y.v === v; })[0];
+    return !x || v === "skip" ? "none" : x.f ? "back" : "other";
+  }
+  var DOT = { back: "●", other: "○", none: "–", "": "" };
+  function cells(kinds, fresh, cls) { return '<ol class="cells ' + cls + '" aria-hidden="true">' + kinds.map(function (k, i) { return '<li class="' + k + (i === fresh ? " new" : "") + '">' + DOT[k] + "</li>"; }).join("") + "</ol>"; }
+  function answersLine(q) { // "넘겨받았음 3 · 처음부터 했음 2 · 답 안 함 1". 되물을 답부터
+    var t = tally(q), left = C.owners.filter(function (o) { return kind(o, q) === "none"; }).length;
+    var a = q.opts.map(function (x, i) { return { t: x.t, f: x.f, n: x.v === "skip" ? 0 : t.counts[i] }; }).filter(function (x) { return x.n; }).sort(function (x, y) { return y.f - x.f; });
+    return a.map(function (x) { return (x.f ? "<mark>" : "") + esc(x.t) + " " + x.n + (x.f ? "</mark>" : ""); }).concat(left ? ["답 안 함 " + left] : []).join(" · ") || "아직 답이 없습니다";
+  }
+  function book(fresh) {
+    var ten = Array.from({ length: 10 }, function (x, i) { return C.owners[i]; });
+    return '<div class="bookwrap">' + (fresh >= 0 ? '<span class="stick" aria-hidden="true" style="--at:' + fresh + '">' + esc(ownerName(C.owners[fresh], fresh)) + "</span>" : "") +
+      '<ol class="cells heads no-print" aria-hidden="true">' + ten.map(function (o, i) { return "<li>" + (i + 1) + "</li>"; }).join("") + '</ol><ol class="book">' + D.q.map(function (q) {
+        var ks = ten.map(function (o) { return kind(o, q); }), t = tally(q), split = t.n >= 3 && Math.min(t.k, t.n - t.k) >= t.n * 0.35, order = ["back", "other", "none", ""];
+        var sorted = ks.slice().sort(function (a, b) { return order.indexOf(a) - order.indexOf(b); }); // 인쇄에는 답 종류대로 다시 세워 어느 점주의 답인지 알 수 없게 한다
+        return "<li><h3>" + esc(q.short) + (split ? ' <span class="split-mark">답이 엇갈립니다</span>' : "") + "</h3>" + cells(ks, fresh, "no-print") + cells(sorted, -1, "paper-only") + '<p class="sum">' + answersLine(q) + '</p><p class="beside">신고 자료: ' + esc(q.fact) + (q.said ? '<br>AI가 한 말: “' + esc(q.said) + '” <a href="' + esc(D.gr) + '">GenRank에서 보기</a>' : "") + "</p></li>";
+      }).join("") + "</ol></div>";
+  }
   function plainText() {
-    var n = Y.done(C), out = ["[" + D.name + "] 점주 " + n + "명과 통화한 정리" + (TRY ? " (연습)" : ""), ""];
-    if (TRY) out.unshift("※ " + NOTREAL + (FAKE ? " 가게와 숫자도 지어낸 것입니다." : ""), "");
+    var n = Y.done(C), out = ["[" + D.name + "] 점주 " + n + "명의 답" + (TRY ? " (연습)" : ""), ""];
+    if (TRY) out.unshift("※ " + NOTREAL, "");
+    if (n && n < 3) out.push("통화한 점주가 " + n + "명뿐이라 누구의 답인지 짐작될 수 있습니다.", "");
     if (D.said) out.push("AI가 한 말: " + D.said.text + " (" + D.said.from + ")");
-    out.push("본사가 신고한 숫자: " + D.facts + " (" + D.basis + ")", "", "점주 답(이름과 번호는 뺐음)");
+    out.push("본사가 신고한 숫자: " + D.facts + " (" + D.basis + ")", "", "점주 답(이름과 번호는 뺐고, 어느 점주의 답인지는 적지 않음)");
     D.q.forEach(function (q) { var t = tally(q), a = q.opts.map(function (x, i) { return t.counts[i] ? x.t + " " + t.counts[i] : ""; }).filter(Boolean); if (a.length) out.push("- " + q.ask + " " + a.join(", ")); });
     out.push("", TRY ? "본사에 되물을 말(연습 답으로 만든 것이라 실제로 쓰지 마세요)" : "본사에 되물을 말");
     backs().forEach(function (b, i) { out.push((i + 1) + ". " + b.text); });
-    if (!FAKE) out.push("", "출처: GenRank.com(AI 답), 공정거래위원회 가맹정보");
+    out.push("", "출처: GenRank.com(AI 답) " + D.gr + ", 공정거래위원회 가맹정보");
     return out.join("\n");
   }
   function viewNote() {
-    var n = Y.done(C), few = n > 0 && n < 3, others = Y.allCases().filter(function (c) { return c.slug !== slug; });
+    var n = Y.done(C), few = n > 0 && n < 3, next = nextIndex(), others = Y.allCases().filter(function (c) { return c.slug !== slug; });
     var tail = C.owners.filter(function (o) { return o.status === "noanswer"; }).length, no = C.owners.filter(function (o) { return o.status === "refused"; }).length;
-    var three = backs(), rest = [];
-    var list = D.q.map(function (q) {
-      var t = tally(q), split = t.n >= 3 && Math.min(t.k, t.n - t.k) >= t.n * 0.35;
-      var li = '<li><h3>' + esc(q.ask) + "</h3>" + (split ? '<p class="split-mark">답이 엇갈립니다</p>' : "") + '<dl class="three">' + (q.said ? "<div><dt>AI가 한 말</dt><dd>" + esc(q.said) + "</dd></div>" : "") + "<div><dt>신고 자료</dt><dd>" + esc(q.fact) + '</dd></div><div><dt>점주 답</dt><dd>' + (t.counts.some(Boolean) ? '<ul class="votes">' + q.opts.map(function (x, i) { return t.counts[i] ? '<li class="' + (x.f ? "f" : "") + '"><span class="chips" aria-hidden="true">' + "<i></i>".repeat(t.counts[i]) + "</span>" + esc(x.t) + " <b>" + t.counts[i] + "명</b></li>" : ""; }).join("") + "</ul>" : "아직 답이 없습니다") + "</dd></div></dl></li>";
-      if (split || three.some(function (b) { return b.id === q.id; })) return li;
-      rest.push(li); return ""; // 답이 엇갈리지 않고 되물을 말에도 쓰지 않은 질문은 접어 둔다
-    }).join("");
-    var title = D.name + " 본사에 되물을 세 가지";
+    var title = n ? D.name + " 점주 " + n + "명의 답" : D.name + " 장부";
     if (!onCall) $("h1", root).textContent = title;
     document.body.classList.remove("in-call");
-    app.innerHTML = banner() + (onCall ? '<p class="actions"><button type="button" class="ghost" id="back">명단으로</button></p>' : "") + '<header class="call-head">' + (onCall ? "<h2>" + esc(title) + "</h2>" : "") + '<p class="count"><b>' + n + "</b>통 했습니다" + (tail ? " · 안 받음 " + tail : "") + (no ? " · 거절 " + no : "") + "</p></header>" + Y.tabs(n) +
-      (n ? "" : '<div class="empty"><p><b>아직 마친 통화가 없습니다.</b> 한 통만 해도 여기에 답이 쌓입니다. 그동안은 신고 숫자로 만든 말을 먼저 물으세요.</p><p class="actions"><a class="btn" href="' + link("/call/") + '">전화하러 가기</a></p></div>') +
-      '<section class="backs"><h2 class="sr">본사에 되물을 말</h2>' + (few ? "<p>아직 " + n + "통입니다. 통화가 늘면 말이 바뀔 수 있습니다.</p>" : "") + "<ol>" + three.map(function (b) { return "<li><p>" + esc(b.text) + '</p><small>' + (b.from === "점주 답" ? (TRY ? "연습 답에서 나온 말. 실제 점주 답이 아님" : "점주 답에서 나온 말") : "점주 답이 모자라 신고 숫자로 만든 말") + '</small><span class="write" aria-hidden="true"></span></li>'; }).join("") + '</ol><p class="actions no-print"><button type="button" id="copy">정리 복사</button>' + (navigator.share ? '<button type="button" class="ghost" id="share">가족에게 보내기</button>' : "") + '<button type="button" class="ghost" data-print="note">인쇄</button><span class="copied" role="status"></span></p><p class="src no-print">점주 이름, 번호, 메모는 복사와 인쇄에 들어가지 않습니다.</p></section>' +
-      '<section class="lines"><h2>세 줄로 맞대기</h2><dl class="three top3">' + (D.said ? "<div><dt>AI가 한 말</dt><dd>“" + esc(D.said.text) + "”<small>" + esc(D.said.from) + (FAKE ? "" : ', <a href="' + BASE + "/brand/" + encodeURIComponent(slug) + '/">원문 링크</a>') + "</small></dd></div>" : "") + "<div><dt>신고 자료</dt><dd>" + esc(D.facts) + "<small>" + esc(D.basis) + "</small></dd></div><div><dt>점주 답</dt><dd>" + (n ? (TRY ? "연습으로 " + n + "통을 눌러 봤습니다. 실제 점주 답이 아닙니다." : n + "명과 통화했습니다. 아래에 질문마다 적었습니다.") : "아직 없습니다.") + '</dd></div></dl><ol class="byq">' + list + "</ol>" + (rest.length ? '<details class="rest"><summary>나머지 질문 ' + rest.length + '개 답 보기</summary><ol class="byq">' + rest.join("") + "</ol></details>" : "") + "</section>" +
-      (n ? '<section class="memos no-print"><h2>점주별 기록</h2>' + C.owners.map(function (o, i) { return o.status ? "<details><summary>" + esc(ownerName(o, i)) + " · " + STATUS[o.status] + "</summary>" + (o.memo ? '<p class="memo-text">' + esc(o.memo) + "</p>" : "") + (o.status === "done" ? answersOf(o) : "") + "</details>" : ""; }).join("") + "</section>" : "") +
-      '<p class="actions no-print"><a class="btn ' + (n ? "ghost" : "neon") + '" href="' + (n || TRY ? link("/call/") : link("/call/") + "&practice=1") + '">' + (n || TRY ? "통화 화면으로" : "연습 통화 해 보기") + "</a>" + (TRY ? '<a class="btn" href="' + BASE + (FAKE ? '/#finder">이제 내 브랜드 찾기' : "/call/?b=" + encodeURIComponent(slug) + '">이제 진짜 점주에게 전화하기') + "</a>" : '<button type="button" class="ghost" id="drop">이 브랜드 기록 지우기</button>') + "</p>" +
-      (others.length ? '<section class="no-print"><h2>다른 기록</h2>' + caseLinks(others) + "</section>" : "");
+    app.innerHTML = banner() + (onCall ? '<p class="actions no-print"><button type="button" class="ghost" id="back">명단으로</button></p>' : "") + '<header class="call-head">' + (onCall ? "<h2>" + esc(title) + "</h2>" : "") + '<p class="count"><b>' + n + "</b>통 했습니다" + (n < 10 ? ". " + (10 - n) + "통 남았습니다" : "") + (tail ? " · 안 받음 " + tail : "") + (no ? " · 거절 " + no : "") + "</p></header>" +
+      (n ? "" : '<div class="empty no-print"><p><b>아직 마친 통화가 없습니다.</b> 한 통을 마칠 때마다 세로로 한 줄씩 붙습니다.</p></div>') +
+      '<section class="sheetnow"><h2 class="sr">열 통 장부</h2>' + (D.said && !D.q.some(function (q) { return q.said === D.said.text; }) ? '<p class="beside lead-ai">AI가 한 말: “' + esc(D.said.text) + "” " + esc(D.said.from) + ' · <a href="' + esc(D.gr) + '">GenRank에서 보기</a></p>' : "") + book(-1) +
+      '<p class="keys"><span><i class="back">●</i>되물을 답</span><span><i>○</i>그 밖의 답</span><span><i class="none">–</i>답 안 함</span></p><p class="src">' + esc(D.basis) + '. <span class="no-print">세로로 같은 자리는 같은 점주입니다.</span></p>' +
+      (next >= 0 ? '<p class="actions no-print"><a class="btn big" href="' + link("/call/") + "&go=" + (next + 1) + '">' + esc(to(C.owners[next], next)) + (n ? " 이어서 걸기" : TRY ? " 걸어 보기" : " 전화하기") + "</a></p>" : C.owners.length < 10 ? '<p class="actions no-print"><a class="btn big" href="' + link("/call/") + '">' + (C.owners.length ? "점주 번호 더 적기" : "번호 열 개부터 받기") + "</a></p>" : "") + "</section>" +
+      '<section class="backs"><h2>본사에 되물을 세 가지</h2>' + (few ? "<p>아직 " + n + "통입니다. 통화가 늘면 말이 바뀔 수 있습니다.</p>" : "") + "<ol>" + backs().map(function (b) { return "<li><p>" + esc(b.text) + '</p><small>' + (b.from === "점주 답" ? (TRY ? "연습 답에서 나온 말. 실제 점주 답이 아님" : "점주 답에서 나온 말") : "점주 답이 모자라 신고 숫자로 만든 말") + '</small><span class="write" aria-hidden="true"></span></li>'; }).join("") + '</ol><p class="actions no-print"><button type="button" id="share">가족에게 장부 보내기</button><button type="button" class="ghost" id="copy">글로 복사</button><button type="button" class="ghost" data-print="note">장부 인쇄</button><span class="copied" role="status"></span></p><p class="src no-print">상호, 번호, 메모는 보내거나 인쇄하는 것에 들어가지 않습니다. 칸의 순서도 바꿔서 어느 점주의 답인지 알 수 없습니다.' + (few ? " <b>다만 답한 사람이 적어 누구인지 짐작될 수 있습니다.</b>" : "") + "</p></section>";
+    $("#note-more") ? $("#note-more").innerHTML = more(n, others) : app.insertAdjacentHTML("beforeend", more(n, others));
     $("#copy").addEventListener("click", function () { Y.copy(plainText(), $(".backs .copied")); });
-    var sh = $("#share"); if (sh) sh.addEventListener("click", function () { navigator.share({ title: D.name + " 점주 통화 정리", text: plainText() }).catch(function () {}); });
+    $("#share").addEventListener("click", function () { // 공유 시트가 없거나 열리지 않으면 복사로 넘어간다. 사용자가 닫은 것은 그대로 둔다
+      var fall = function () { Y.copy(plainText(), $(".backs .copied"), "공유 창을 열지 못해 글로 복사했습니다. 문자나 메신저에 붙여 넣으세요."); };
+      if (!navigator.share) { fall(); return; }
+      navigator.share({ title: D.name + " 점주 " + n + "명의 답", text: plainText() }).catch(function (e) { if (!e || e.name !== "AbortError") fall(); });
+    });
     var drop = $("#drop"); if (drop) drop.addEventListener("click", function () {
       if (drop.dataset.sure) { Y.store.del("case:" + slug); location.href = BASE + "/note/"; return; }
       drop.dataset.sure = "1"; drop.textContent = "번호와 답이 사라집니다. 한 번 더 누르면 지웁니다";
@@ -228,23 +254,24 @@
     var days = $("#note-days");
     if (days) { days.hidden = TRY; if (!TRY) Y.bindDates($("#dates"), slug, D.name); }
   }
+  function more(n, others) { // 날짜 칸 아래에 놓는 것: 점주별 메모와 답, 지우기, 다른 장부
+    return (n ? '<section class="memos no-print"><h2>점주별 메모와 답</h2>' + C.owners.map(function (o, i) { return o.status ? "<details><summary>" + esc(ownerName(o, i)) + " · " + STATUS[o.status] + "</summary>" + (o.memo ? '<p class="memo-text">' + esc(o.memo) + "</p>" : "") + (o.status === "done" ? answersOf(o) : "") + "</details>" : ""; }).join("") + "</section>" : "") +
+      '<p class="actions no-print"><a class="btn ghost" href="' + link("/call/") + '">통화 화면으로</a>' + (TRY ? '<a class="btn" href="' + BASE + "/call/?b=" + encodeURIComponent(slug) + '">이제 진짜 점주에게 전화하기</a>' : '<button type="button" class="ghost" id="drop">이 브랜드 기록 지우기</button>') + "</p>" +
+      (others.length ? '<section class="no-print"><h2>다른 장부</h2>' + caseLinks(others) + "</section>" : "");
+  }
   function caseLinks(cs) { return '<ul class="linklist one">' + cs.map(function (c) { return '<li><a href="' + link("/note/", c.slug) + '">' + esc(c.name) + "</a> <i>열 통 중 " + Y.done(c) + "통</i></li>"; }).join("") + "</ul>"; }
 
   // ══ 시작
   function choose() {
     var cs = Y.allCases();
-    app.innerHTML = '<div class="empty"><p><b>' + (cs.length ? "어느 브랜드를 볼까요?" : "아직 시작한 통화가 없습니다.") + "</b>" + (cs.length ? "" : " 브랜드를 고르면 점주에게 물을 말이 나옵니다. 명단이 없어도 연습 통화로 끝까지 해 볼 수 있습니다.") + "</p>" + (cs.length ? caseLinks(cs) : Y.tabs(0)) + '<p class="actions"><a class="btn" href="' + BASE + '/#finder">브랜드 찾기</a><a class="btn neon" href="' + link("/call/", "practice") + '">연습 통화 해 보기</a></p></div>';
+    app.innerHTML = '<div class="empty"><p><b>' + (cs.length ? "어느 브랜드를 볼까요?" : "아직 시작한 통화가 없습니다.") + "</b>" + (cs.length ? "" : " 브랜드를 고르면 점주에게 물을 말이 나옵니다. 번호를 아직 받지 못했어도 연습 통화로 끝까지 해 볼 수 있습니다.") + "</p>" + (cs.length ? caseLinks(cs) : "") + '<p class="actions"><a class="btn" href="' + BASE + '/#finder">브랜드 찾기</a><a class="btn ghost" href="' + BASE + '/list/">번호 열 개 받는 법</a></p></div>' + (cs.length ? "" : blank || Y.tabs(0));
   }
   function start() {
-    app.innerHTML = '<p class="loading" role="status">물을 말을 불러오는 중입니다.</p>';
-    Y.loadJSON(dir + encodeURIComponent(slug) + ".json", function () { app.innerHTML = '<p class="loading" role="status">평소보다 오래 걸립니다. 연결이 느린 것 같습니다. 적어 둔 기록은 그대로 있습니다.</p>'; }).then(function (d) {
+    Y.say(app, "loading");
+    Y.loadJSON(dir + encodeURIComponent(slug) + ".json", function () { Y.say(app, "slow"); }).then(function (d) {
       D = d; C = Y.getCase(slug, d.name, TRY); C.name = d.name;
       if (onCall) startCall(); else viewNote();
-    }).catch(function (e) {
-      var gone = e && e.message === "404";
-      app.innerHTML = '<div class="empty" role="alert"><p><b>' + (gone ? "이 브랜드의 물을 말이 없습니다." : "물을 말을 불러오지 못했습니다.") + "</b> " + (gone ? "주소가 잘못 적혔을 수 있습니다." : "인터넷 연결을 확인해 주세요. 적어 둔 번호와 답은 이 기기에 그대로 있습니다.") + '</p><p class="actions">' + (gone ? "" : '<button type="button" id="again">다시 불러오기</button>') + '<a class="btn ghost" href="' + BASE + '/#finder">브랜드 찾기</a></p></div>';
-      var a = $("#again"); if (a) a.addEventListener("click", start);
-    });
+    }).catch(function (e) { if (e && e.message === "404") Y.say(app, "gone"); else Y.say(app, "fail", start); });
   }
   if (slug) start();
   else if (root.id === "note" && Y.allCases().length === 1) { slug = Y.allCases()[0].slug; start(); }

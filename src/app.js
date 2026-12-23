@@ -13,7 +13,7 @@
     if (warned) return;
     warned = true;
     var w = $("#store-warning");
-    if (w) { w.hidden = false; w.textContent = "이 브라우저는 저장이 막혀 있거나 자리가 없습니다. 이 화면을 닫으면 적은 것이 사라지니, 끝나기 전에 복사하거나 인쇄해 두세요."; }
+    if (w) { w.hidden = false; w.textContent = w.dataset.fail; }
   }
   var store = {
     get: function (k, d) {
@@ -44,15 +44,22 @@
   function saveCase(c, practice) { c.at = Date.now(); store.set(keyOf(c.slug, practice), c); }
   function allCases() {
     return store.keys().filter(function (k) { return k.indexOf("case:") === 0; }).map(function (k) { return getCase(k.slice(5)); })
-      .filter(function (c) { return c.owners.length || c.docs.info || c.docs.list || c.docs.contract; }).sort(function (a, b) { return b.at - a.at; });
+      .filter(function (c) { return c.owners.length || c.asked || c.docs.info || c.docs.list || c.docs.contract; }).sort(function (a, b) { return b.at - a.at; });
   }
   function done(c) { return c.owners.filter(function (o) { return o.status === "done"; }).length; }
+  var SLIPS = ["첫 통", "두 통", "세 통", "네 통", "다섯 통", "여섯 통", "일곱 통", "여덟 통", "아홉 통", "열 통"]; // scripts/site_core.py와 같은 글자
+  function ownerName(o, i) { return o.name || "점주 " + (i + 1); }
+  function to(o, i) { return ownerName(o, i) + (!o.name || /(점주\s*\d*|사장|님|씨)$/.test(o.name) ? "에게" : "에"); } // 가게에는 "에", 사람에게는 "에게"
+  function nextIndex(c) { // 다음에 걸 점주: 아직 안 건 곳, 없으면 안 받은 곳
+    var i = c.owners.findIndex(function (o) { return !o.status; });
+    return i >= 0 ? i : c.owners.findIndex(function (o) { return o.status === "noanswer"; });
+  }
   // 쪽지 열 장. owners를 주면(통화 화면만) 적은 가게의 쪽지에 상호가 적히고, 마친 가게의 쪽지가 뜯긴다. 없으면 앞에서부터 n장이 뜯긴다
   function tabs(n, just, owners) {
     var h = "";
     for (var i = 0; i < 10; i++) {
-      var o = owners && owners[i], torn = owners ? o && o.status === "done" : i < n, name = o ? o.name || "점주 " + (i + 1) : "";
-      h += '<li class="' + (torn ? "torn" : "") + (just === i ? " tearing" : "") + '"' + (just === i ? ' data-name="' + esc(name) + '"' : "") + ">" + (o ? '<span class="shop">' + esc(name) + "</span>" : "<span>010-<b>○○○○</b>-<b>○○○○</b></span>") + "</li>";
+      var o = owners && owners[i], torn = owners ? o && o.status === "done" : i < n, name = o ? ownerName(o, i) : "";
+      h += '<li class="' + (torn ? "torn" : "") + (just === i ? " tearing" : "") + '"' + (just === i ? ' data-name="' + esc(name) + '"' : "") + ">" + (o ? '<span class="shop">' + esc(name) + "</span>" : "<span>" + SLIPS[i] + "</span>") + "</li>";
     }
     return '<ol class="tabs" aria-hidden="true">' + h + "</ol>";
   }
@@ -96,6 +103,7 @@
     var t = ev.target;
     if (t.dataset && t.dataset.print && t.tagName === "BUTTON") print(t.dataset.print);
     if (t.classList && t.classList.contains("copy-request")) copy($("#request-text").value, $(".copied", t.parentNode));
+    if (page && t.classList && (t.classList.contains("sms") || t.classList.contains("copy-request"))) markAsked(page.dataset.slug, page.dataset.name);
     if (t.classList && t.classList.contains("sms")) t.href = "sms:?&body=" + encodeURIComponent($("#request-text").value);
     if (t.classList && t.classList.contains("copy-sheet")) {
       var sec = t.closest("section"), ol = $(".qsheet", sec), on = $$("li", ol).filter(function (li) { return $("input", li).checked; });
@@ -104,6 +112,8 @@
       copy("[" + ol.dataset.brand + "] 본사 상담 때 물을 말\n" + on.map(function (li, i) { return (i + 1) + ". " + $(".q-ask", li).textContent + "\n   (" + $(".q-why", li).textContent + ")"; }).join("\n") + "\n\n숫자 출처: 공정거래위원회 " + ol.dataset.basis + ", AI 답 출처: GenRank.com", note);
     }
   });
+
+  function markAsked(slug, name) { var c = getCase(slug, name); if (!c.asked) { c.asked = iso(today()); c.name = name; saveCase(c); } } // 번호를 달라고 한 날. 다시 왔을 때 이어 보여 준다
 
   // ── 저장되는 질문 표시와 요청 문자
   $$(".qsheet").forEach(function (ol) {
@@ -140,6 +150,12 @@
     return { odd: odd, last: top.last, lastKey: top.key, wait: top.wait, end: top.end, weekend: top.end.getDay() % 6 === 0, first: top.first, docs: got, missing: Object.keys(DOC).filter(function (k) { return have.indexOf(k) < 0; }), left: Math.round((top.first - now) / 864e5) };
   }
   function leftText(p) { return !p.first ? "받은 날을 다시 봐 주세요" : p.missing.length ? DOC[p.missing[0]] + "도 받아야 날짜가 정해집니다" : p.left > 0 ? "계약할 수 있는 날까지 " + p.left + "일" : "기다리는 기간이 지났습니다"; }
+  function short(d) { return (d.getMonth() + 1) + "월 " + d.getDate() + "일(" + DAY[d.getDay()] + ")"; }
+  function openText(p) { // "1월 7일(목)부터, 15일 남음". 받지 못한 문서가 있으면 무엇으로 센 날짜인지 앞에 밝힌다
+    if (!p || !p.first) return "";
+    var only = p.docs.length === 1 && p.lastKey === "list" ? "명단만으로 세면 " : p.missing.length ? "지금까지 받은 것으로 세면 " : "";
+    return only + (p.weekend ? "빠르면 " : "") + short(p.first) + "부터" + (p.left > 0 ? ", " + p.left + "일 남음" : ". 기다리는 기간이 지났습니다");
+  }
   function oddText(p, docs) { return p.odd.map(function (k) { return '<p class="odd"><b>' + DOC[k] + " 받은 날이 " + (+docs[k].slice(0, 4)) + "년 " + (+docs[k].slice(5, 7)) + "월로 적혀 있습니다.</b> 연도를 다시 봐 주세요. 이 날짜는 세지 않았습니다.</p>"; }).join(""); }
   function bindDates(box, slug, name, changed) {
     var out = $(".date-out", box);
@@ -156,7 +172,7 @@
       out.innerHTML = oddText(p, c.docs) + '<p class="when">' + (p.missing.length ? "지금까지 받은 것으로 세면 " : "") + (p.weekend ? "빠르면 " : "") + "<mark>" + say(p.first) + "</mark>부터 계약할 수 있습니다.</p>" +
         (p.weekend ? '<p class="odd"><b>기간의 마지막 날이 ' + DAY[p.end.getDay()] + "요일입니다.</b> 마지막 날이 주말·공휴일이면 하루 이틀 늦어질 수 있습니다. 본사나 가맹거래사에게 확인하세요.</p>" : "") +
         "<p>" + DOC[p.lastKey] + (p.lastKey === "list" ? "이" : "가") + " 가장 늦게 끝납니다. 받은 날의 다음 날부터 " + p.wait + "일을 셉니다." + (p.missing.length ? " <b>아직 날짜를 넣지 않은 것: " + p.missing.map(function (k) { return DOC[k]; }).join(", ") + ".</b> 더 늦게 받으면 날짜가 밀립니다." : "") + '</p><ol class="cal">' + cells + '</ol><p class="actions"><button type="button" class="ics">달력 파일 받기(.ics)</button><span class="src">하루 한 통 알림과 계약할 수 있는 날이 들어 있습니다. 점주 이름과 번호는 넣지 않습니다.</span></p>';
-      $(".ics", out).addEventListener("click", function () { saveIcs(name, p); });
+      $(".ics", out).addEventListener("click", function () { saveIcs(name, p, slug); });
     }
     box.oninput = function (ev) {
       var i = ev.target; if (!i.dataset.doc) return;
@@ -171,7 +187,8 @@
     var d = $("#dates"); if (d && d.redraw) d.redraw();
     if (page && page.progress) page.progress();
   });
-  function icsText(name, p) {
+  function icsText(name, p, slug) {
+    var home = location.origin + BASE + "/call/?b=" + encodeURIComponent(slug);
     var d8 = function (d) { return iso(d).replace(/-/g, ""); }, stamp = new Date().toISOString().replace(/[-:]|\.\d+/g, "");
     var esc5 = function (s) { return s.replace(/([,;\\])/g, "\\$1").replace(/\n/g, "\\n"); };
     var fold = function (line) { // 한 줄 75바이트까지
@@ -183,13 +200,13 @@
     var rows = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//yeoltong//KO", "CALSCALE:GREGORIAN"];
     for (var i = 1; i <= Math.min(10, p.wait); i++) {
       var day = addDays(p.last, i);
-      rows = rows.concat(ev("call" + i, ["DTSTART:" + d8(day) + "T150000", "DTEND:" + d8(day) + "T151000", "SUMMARY:" + esc5(name + " 점주에게 " + i + "번째 전화"), "BEGIN:VALARM", "ACTION:DISPLAY", "DESCRIPTION:" + esc5("점주에게 전화할 시간"), "TRIGGER:PT0M", "END:VALARM"]));
+      rows = rows.concat(ev("call" + i, ["DTSTART:" + d8(day) + "T150000", "DTEND:" + d8(day) + "T151000", "SUMMARY:" + esc5(name + " 점주에게 " + i + "번째 전화"), "BEGIN:VALARM", "ACTION:DISPLAY", "DESCRIPTION:" + esc5("점주에게 전화할 시간 " + home), "TRIGGER:PT0M", "END:VALARM", "URL:" + home, "DESCRIPTION:" + esc5("여기서 이어서 걸고 답을 적습니다: " + home)]));
     }
-    rows = rows.concat(ev("open", ["DTSTART;VALUE=DATE:" + d8(p.first), "DTEND;VALUE=DATE:" + d8(addDays(p.first, 1)), "SUMMARY:" + esc5(name + " 계약할 수 있는 가장 이른 날"), "DESCRIPTION:" + esc5(DOC[p.lastKey] + " 받은 날의 다음 날부터 " + p.wait + "일을 센 날짜입니다. 마지막 날이 주말·공휴일이면 하루 이틀 늦어질 수 있습니다. 법률 자문이 아닙니다.")]));
+    rows = rows.concat(ev("open", ["DTSTART;VALUE=DATE:" + d8(p.first), "DTEND;VALUE=DATE:" + d8(addDays(p.first, 1)), "SUMMARY:" + esc5(name + " 계약할 수 있는 가장 이른 날"), "DESCRIPTION:" + esc5(DOC[p.lastKey] + " 받은 날의 다음 날부터 " + p.wait + "일을 센 날짜입니다. 마지막 날이 주말·공휴일이면 하루 이틀 늦어질 수 있습니다. 법률 자문이 아닙니다. 점주들의 답을 모은 장부: " + home), "URL:" + home]));
     return rows.concat("END:VCALENDAR").map(fold).join("\r\n") + "\r\n";
   }
-  function saveIcs(name, p) {
-    var a = document.createElement("a"), u = URL.createObjectURL(new Blob([icsText(name, p)], { type: "text/calendar;charset=utf-8" }));
+  function saveIcs(name, p, slug) {
+    var a = document.createElement("a"), u = URL.createObjectURL(new Blob([icsText(name, p, slug)], { type: "text/calendar;charset=utf-8" }));
     a.href = u; a.download = name.replace(/[\\/:*?"<>|]/g, "") + "-14일.ics"; document.body.appendChild(a); a.click(); a.remove();
     setTimeout(function () { URL.revokeObjectURL(u); }, 2000);
   }
@@ -202,11 +219,17 @@
     return fetch(path, ctl ? { signal: ctl.signal } : {}).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }).then(function (d) { end(); return d; }, function (e) { end(); throw e; });
   }
 
+  // 안내 문구는 첫 HTML의 <template id="msg-…">에 있다. 복사해서 box에 넣는다
+  function say_(box, id, retry) {
+    box.innerHTML = ""; box.appendChild($("#msg-" + id).content.cloneNode(true));
+    var b = $(".retry", box); if (b) b.addEventListener("click", retry);
+  }
+
   var shut = [];
   window.addEventListener("beforeprint", function () { shut = $$("details.rest:not([open])"); shut.forEach(function (d) { d.open = true; }); });
   window.addEventListener("afterprint", function () { shut.forEach(function (d) { d.open = false; }); });
 
-  window.YT = { BASE: BASE, WEEK: WEEK, $: $, $$: $$, esc: esc, store: store, blocked: function () { return warned; }, getCase: getCase, saveCase: saveCase, allCases: allCases, done: done, tabs: tabs, copy: copy, plan: plan, leftText: leftText, bindDates: bindDates, loadJSON: loadJSON, icsText: icsText };
+  window.YT = { BASE: BASE, WEEK: WEEK, $: $, $$: $$, esc: esc, store: store, blocked: function () { return warned; }, getCase: getCase, saveCase: saveCase, allCases: allCases, done: done, markAsked: markAsked, tabs: tabs, ownerName: ownerName, to: to, nextIndex: nextIndex, say: say_, openText: openText, today: function () { return iso(today()); }, copy: copy, plan: plan, leftText: leftText, bindDates: bindDates, loadJSON: loadJSON, icsText: icsText };
 
   // ── 나란히 보기에 담기(세 개까지)
   var picks = store.get("picks", []);
@@ -253,26 +276,39 @@
   $$(".more-rows").forEach(function (b) {
     b.addEventListener("click", function () { var t = b.parentNode.previousElementSibling, first = $(".more a", t); t.classList.add("all"); b.parentNode.remove(); if (first) first.focus({ preventScroll: true }); });
   });
+  if (WEEK && today() - toDate(WEEK) > 14 * 864e5 + 36e5) $("#old-week").hidden = false; // 새 측정이 두 주 넘게 들어오지 않았다
   var callbar = $(".callbar"), mainCall = $(".wide-btn");
   if (callbar && mainCall) { // 고정 단추는 본문의 같은 단추가 화면에서 지나간 뒤에만
     var bar = function () { callbar.classList.toggle("on", mainCall.getBoundingClientRect().bottom < 0); };
     window.addEventListener("scroll", bar, { passive: true }); bar();
   }
 
-  // ── 첫 화면: 이어 하기, 브랜드 찾기
+  // ── 첫 화면: 다시 온 사람에게는 남은 통화부터
+  function weekSay(w) { var p = w.split("-"); return +p[1] + "월 " + +p[2] + "일"; }
+  function seenWeek(slug) { var c = getCase(slug); c.week = WEEK; store.set("case:" + slug, c); }
+  function weekNews(c) { // 저장할 때의 측정 주와 지금 측정 주에 창업 질문 답 몇 편에 나왔는지. 첫 화면의 목록에서 읽는다
+    var li = $$("#brand-list li").filter(function (x) { return x.dataset.b === c.slug; })[0], weeks = li ? $("#brand-list").dataset.weeks.split(",") : [];
+    var was = weeks.indexOf(c.week), n = li ? li.dataset.weeks.split(",") : [];
+    return was < 0 ? "" : " 창업을 물은 답 가운데 이 브랜드가 나온 것은 " + weekSay(c.week) + " 주 " + n[was] + "편, 이번 " + n[weeks.indexOf(WEEK)] + "편입니다.";
+  }
   var resume = $("#resume");
   if (resume) {
-    var cases = allCases().slice(0, 3);
+    var cases = allCases();
     if (cases.length) {
-      resume.hidden = false; $("#hero-tabs").hidden = true;
-      resume.innerHTML = "<h2>이어 하기</h2>" + cases.map(function (c) {
-        var n = done(c), p = plan(c.docs), b = encodeURIComponent(c.slug);
-        return '<div class="resume-one"><p><b>' + esc(c.name) + "</b> 열 통 중 " + n + "통" + (p ? " · " + leftText(p) : "") + "</p>" + tabs(n) +
-          (c.week && c.week !== WEEK ? '<p class="src">새 측정(' + esc(WEEK) + ')이 나왔습니다. <a href="' + BASE + "/brand/" + b + '/">AI가 한 말이 바뀌었는지 보기</a></p>' : "") +
-          '<p class="actions"><a class="btn" href="' + BASE + "/call/?b=" + b + '">' + (n ? "이어서 전화하기" : "전화 시작하기") + '</a><a class="btn ghost" href="' + BASE + "/note/?b=" + b + '">되물을 말 보기</a></p></div>';
-      }).join("");
+      var c0 = cases[0], n0 = done(c0), b0 = encodeURIComponent(c0.slug), p0 = plan(c0.docs), i0 = nextIndex(c0), callTo = BASE + "/call/?b=" + b0;
+      document.body.classList.add("again");
+      $("#home-title").innerHTML = !c0.owners.length ? esc(c0.name) + (c0.asked ? "에 번호를<br>달라고 했습니다." : "<br>시작했습니다.") : esc(c0.name) + " " + n0 + "통 했습니다.<br>" + (n0 < 10 ? 10 - n0 + "통 남았습니다." : "열 통을 모두 했습니다.");
+      resume.hidden = false; $("#hero-tabs").hidden = true; $("#ten-ask").hidden = true; $("#hero-say").hidden = true; $("#hero-book").hidden = true;
+      var slips = c0.owners.concat(Array.from({ length: Math.max(0, 10 - c0.owners.length) }, function () { return {}; })).map(function (o) { return { name: "", status: o.status }; }); // 첫 화면의 쪽지에는 상호를 적지 않는다
+      resume.innerHTML = '<a class="tabs-link" href="' + callTo + '" aria-label="' + esc(c0.name) + ' 통화 이어 하기">' + tabs(n0, null, slips) + "</a>" +
+        '<p class="ten-ask">' + (i0 >= 0 ? '<a class="btn big" href="' + callTo + "&go=" + (i0 + 1) + '">' + "다음 점주에게 이어서 걸기</a>" : c0.owners.length < 10 ? '<a class="btn big" href="' + callTo + '">' + (c0.owners.length ? "점주 번호 더 적기" : "번호를 받았으면 적기") + "</a>" : '<a class="btn big" href="' + BASE + "/note/?b=" + b0 + '">장부 보기</a>') + "</p>" +
+        '<dl class="now-line"><div><dt>계약할 수 있는 날</dt><dd>' + (p0 && p0.first ? esc(openText(p0)) : '<a href="' + BASE + "/brand/" + b0 + '/#days">받은 날을 적으면 나옵니다</a>') + "</dd></div>" +
+        (c0.week && c0.week !== WEEK ? '<div class="news"><dt>새 측정</dt><dd>' + weekSay(WEEK) + " 주의 AI 답이 새로 나왔습니다." + weekNews(c0) + ' <a class="saw" data-slug="' + esc(c0.slug) + '" href="' + BASE + "/brand/" + b0 + '/">AI가 한 말 보기</a></dd></div>' : "") +
+        '<div><dt>장부</dt><dd><a href="' + BASE + "/note/?b=" + b0 + '">지금까지의 장부 보기</a></dd></div></dl>' +
+        (cases.length > 1 ? '<p class="others">다른 통화: ' + cases.slice(1, 4).map(function (c) { return '<a href="' + BASE + "/call/?b=" + encodeURIComponent(c.slug) + '">' + esc(c.name) + " " + done(c) + "통</a>"; }).join(" ") + "</p>" : "");
     }
   }
+  document.addEventListener("click", function (ev) { var a = ev.target.closest && ev.target.closest(".saw"); if (a) seenWeek(a.dataset.slug); }); // 눌러 본 뒤에만 알림을 끈다
   var list = $("#brand-list");
   if (list) {
     var rows = $$("li", list), fName = $("#f-name"), fSec = $("#f-sector"), fSort = $("#f-sort"), more = $("#f-more"), status = $("#f-status"), first = status.textContent, all = false;
@@ -302,6 +338,21 @@
       var u = new URLSearchParams(); if (fName.value.trim()) u.set("q", fName.value.trim()); if (fSec.value) u.set("s", fSec.value); if (fSort.value !== "last") u.set("o", fSort.value);
       history.replaceState(history.state, "", location.pathname + (u.toString() ? "?" + u : "") + location.hash);
     };
+    var askTen = $("#ask-ten"), askHref = askTen.getAttribute("href"), askFirst = $("#ask-first"), touch = window.matchMedia && matchMedia("(pointer: coarse)").matches;
+    var askSay = touch ? "번호 열 개 달라고 문자 보내기" : "보낼 문자 보기·복사";
+    var askFor = function (li) { // 브랜드를 고르면 큰 단추가 그 본사에 보낼 문자를 연다. 컴퓨터에서는 문자 앱 대신 보낼 글이 있는 화면으로 간다
+      askFirst.textContent = "";
+      var name = li ? li.dataset.name : "";
+      askTen.textContent = !li ? askSay : touch ? name + " 점주 번호 열 개 달라고 문자 보내기" : name + " 본사에 " + askSay;
+      askTen.dataset.slug = li ? li.dataset.b : ""; askTen.dataset.name = name;
+      askTen.href = !li ? askHref : touch ? "sms:?&body=" + encodeURIComponent(askTen.dataset.text.replace("{b}", name)) : BASE + "/brand/" + encodeURIComponent(li.dataset.b) + "/#request";
+      $("#ten-ask").hidden = !li && document.body.classList.contains("again");
+      document.body.classList.toggle("finding", !!fName.value.trim());
+    };
+    askTen.addEventListener("click", function (ev) {
+      if (!askTen.dataset.slug) { ev.preventDefault(); askFirst.textContent = "브랜드를 먼저 고르세요."; fName.focus(); } // 누구에게 보낼지 아직 모른다
+      else if (touch) markAsked(askTen.dataset.slug, askTen.dataset.name);
+    });
     var filter = function () {
       var word = norm(fName.value), sec = fSec.value, sort = fSort.value, active = !!(fName.value.trim() || sec);
       var hit = rows.filter(function (r) { return (!fName.value.trim() || (word && r.dataset.key.indexOf(word) >= 0)) && (!sec || r.dataset.sector === sec); });
@@ -315,10 +366,11 @@
       });
       var few = fName.value.trim() ? 6 : 12; // 이름으로 찾을 때는 아래 내용이 멀어지지 않게 적게 보인다
       if (hit.length === few + 1) few++; // 하나만 남으면 다 보여 준다
-      filters.hidden = !hit.length;
+      filters.hidden = !hit.length || (!!fName.value.trim() && !sec && hit.length < 2); // 하나뿐이면 고르고 세울 것이 없다
       rows.forEach(function (r) { r.classList.remove("on"); });
       hit.forEach(function (r, i) { list.appendChild(r); r.classList.toggle("on", all || i < few); });
       list.classList.add("ready");
+      askFor(fName.value.trim() && hit[0]);
       $("#f-empty").hidden = hit.length > 0;
       hint(hit.length ? "" : word);
       more.hidden = all || hit.length <= few;
@@ -348,10 +400,9 @@
     var slug = page.dataset.slug, bname = page.dataset.name, line = $("#case-line");
     var progress = function () {
       var c = getCase(slug, bname), p = plan(c.docs), n = done(c);
-      line.hidden = !c.owners.length && !p;
-      line.innerHTML = "<p><b>열 통 중 " + n + "통</b>" + (p ? " · " + leftText(p) : "") + '</p><a href="' + BASE + "/note/?b=" + encodeURIComponent(slug) + '">되물을 말 보기</a>';
+      line.hidden = !c.owners.length && !p && !c.asked;
+      line.innerHTML = "<p><b>열 통 중 " + n + "통</b>" + (p ? " · " + (openText(p) || leftText(p)) : "") + '</p><a href="' + BASE + "/note/?b=" + encodeURIComponent(slug) + '">장부 보기</a>';
       if (n) $$("a.btn[href$='/call/?b=" + encodeURIComponent(slug) + "']").forEach(function (a) { a.textContent = "이어서 전화하기"; });
-      if (c.owners.length || p) { if (c.week !== WEEK) { c.week = WEEK; store.set("case:" + slug, c); } }
     };
     page.progress = progress;
     bindDates($("#dates"), slug, bname, progress); progress();
@@ -377,7 +428,7 @@
       rows[0][1] = rows[0][1].map(function (v, i, all) { var s = spoken(v); return s && all.slice(0, i).some(function (x) { return spoken(x) === s; }) ? "왼쪽과 같은 문장" : v; });
       $("#budget-box").hidden = false;
       if (called) { var t = slugs.map(tally); rows = rows.concat(t[0].map(function (r, i) { return [r[0], t.map(function (x) { return x[i][1]; })]; })); }
-      box.innerHTML = '<div class="cmp-wrap"><table class="cmp n' + bs.length + '"><caption class="sr">담은 브랜드 비교</caption><thead><tr><th scope="col"><span class="sr">항목</span></th>' + bs.map(function (b, i) { return '<th scope="col"><a href="' + esc(b.url) + '">' + esc(b.name) + '</a><button type="button" class="ghost rm" data-slug="' + esc(slugs[i]) + '" aria-label="' + esc(b.name) + ' 빼기">빼기</button></th>'; }).join("") + "</tr></thead><tbody>" +
+      box.innerHTML = '<div class="cmp-wrap"><table class="cmp n' + bs.length + '"><caption class="sr">담은 브랜드 비교</caption><thead><tr><th scope="col"><span class="sr">항목</span></th>' + bs.map(function (b, i) { return '<th scope="col"><a href="' + esc(b.url) + '">' + esc(b.name) + '</a><a class="gr" href="' + esc(b.gr) + '"><span class="sr">' + esc(b.name) + ', </span>GenRank에서 보기</a><button type="button" class="ghost rm" data-slug="' + esc(slugs[i]) + '" aria-label="' + esc(b.name) + ' 빼기">빼기</button></th>'; }).join("") + "</tr></thead><tbody>" +
         rows.map(function (r) { var sub = r[0].indexOf("- ") === 0; return "<tr" + (sub ? ' class="sub"' : r[0] === "AI가 한 말" ? ' class="saidrow"' : "") + '><th scope="row">' + esc(sub ? r[0].slice(2) : r[0]) + "</th>" + r[1].map(function (v) { return "<td>" + (r[0] === "AI가 한 말" ? "<div>" + v + "</div>" : v) + "</td>"; }).join("") + "</tr>"; }).join("") +
         '<tr><th scope="row">다음 할 일</th>' + bs.map(function (b) { return '<td><a class="btn" href="' + esc(b.call) + '">점주에게 전화</a></td>'; }).join("") + "</tr></tbody></table></div>";
       var mine = picks.map(function (p) { return p.slug; }).join(",") === slugs.join(",");
@@ -396,11 +447,8 @@
       if (t.classList.contains("keep")) { keep(); render(); note.textContent = "내 목록을 바꿨습니다."; }
     });
     var start = function () {
-      box.innerHTML = '<p class="loading" role="status">브랜드 자료를 불러오는 중입니다.</p>';
-      loadJSON(box.dataset.src, function () { box.innerHTML = '<p class="loading" role="status">평소보다 오래 걸립니다. 연결이 느린 것 같습니다. 조금 더 기다려 보세요.</p>'; }).then(function (d) { DATA = d; render(); }).catch(function () {
-        box.innerHTML = '<p class="empty" role="alert">브랜드 자료를 불러오지 못했습니다. 인터넷 연결을 확인해 주세요. <button type="button" id="again">다시 불러오기</button></p>';
-        $("#again").addEventListener("click", start);
-      });
+      say_(box, "loading");
+      loadJSON(box.dataset.src, function () { say_(box, "slow"); }).then(function (d) { DATA = d; render(); }).catch(function () { say_(box, "fail", start); });
     };
     if (slugs.length) start();
   }

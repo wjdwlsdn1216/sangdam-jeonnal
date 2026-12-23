@@ -164,18 +164,18 @@ class OwnerQuestions(unittest.TestCase):
             self.assertTrue(any(o["f"] for o in q["opts"]))
             self.assertEqual(len({o["v"] for o in q["opts"]}), len(q["opts"]))
 
-    def test_practice_is_marked_and_complete(self):
-        d = build_site.practice_data()
-        self.assertTrue(d["practice"])
-        self.assertEqual(len(d["script"]), 10)
-        names = {b["name"] for b in site_core.load()["brands"]} | {u["name"] for u in site_core.load()["unmatched"]}
-        self.assertNotIn(d["name"], names)  # 실제 브랜드 이름과 겹치지 않는다
-        opts = {q["id"]: {o["v"] for o in q["opts"]} for q in d["q"]}
-        for o in d["script"]:
-            self.assertEqual(set(o["answers"]), set(opts))
-            for k, v in o["answers"].items():
-                self.assertIn(v, opts[k])
-                self.assertTrue(o["lines"][k])
+    def test_every_question_has_short_name_for_ledger(self):
+        for b in site_core.load()["brands"][:60]:
+            qs = build_site.owner_questions(b)
+            self.assertTrue(all(q["short"] and len(q["short"]) <= 20 for q in qs), b["name"])
+            self.assertEqual(len({q["short"] for q in qs}), len(qs), b["name"])
+
+    def test_no_made_up_brand(self):
+        """연습도 실제 브랜드의 자료로만 한다. 지어낸 가게가 코드나 화면에 남아 있으면 안 된다."""
+        name = "연습" + "분식"
+        for f in [*(site_core.ROOT / "src").glob("*.*"), *(site_core.ROOT / "scripts").glob("*.py")]:
+            self.assertNotIn(name, f.read_text(encoding="utf-8"), f.name)
+        self.assertFalse(hasattr(build_site, "practice_data"))
 
 
 class Words(unittest.TestCase):
@@ -219,8 +219,75 @@ class QuotePicking(unittest.TestCase):
         for text in ("폐점률을 확인하세요", "업종 폐점률은 12.0%였습니다", "폐점률이 높은 브랜드"):
             self.assertFalse(build_data.LOW_CLOSE.search(text), text)
 
+    def test_low_close_under_heading(self):
+        said = lambda t: build_data.low_close_said(t, ["가나커피"], ["다라치킨", "마바분식"])
+        self.assertEqual(said("가나커피는 폐점률이 낮은 편입니다."), ("가나커피는 폐점률이 낮은 편입니다.", ""))
+        text, head = said("### 가나커피 (저가 커피)\n- 폐점률이 낮은 편입니다.")
+        self.assertIn("폐점률이 낮은", text)
+        self.assertIn("가나커피", head)
+        self.assertIsNone(said("### 가나커피\n- 다라치킨은 폐점률이 낮은 편입니다."))  # 줄 안에 다른 브랜드가 있으면 그 브랜드의 말
+        self.assertIsNone(said("### 다라치킨\n- 폐점률이 낮은 편입니다."))
+        self.assertIsNone(said("### 가나커피처럼 안정적인 브랜드를 고르는 기준\n- 폐점률이 낮은 편입니다."))  # 설명이 섞인 제목은 쓰지 않는다
+
+    def test_genrank_source(self):
+        for url, ok in (("https://www.genrank.com/ko-kr/c/x", True), ("https://genrank.com", True), ("https://notgenrank.com/x", False), ("https://a.com/?u=genrank.com", False), (None, False)):
+            self.assertEqual(build_data.is_genrank(url), ok, url)
+
+    def test_fourteen_days(self):
+        for text, ok in (("계약 14일 전에 받으세요", True), ("최소 2주 전", True), ("숙려기간", True), ("114일 동안", False), ("한 달 전에", False)):
+            self.assertEqual(bool(build_data.DAYS14.search(text)), ok, text)
+
     def test_search_result_titles_are_not_quotes(self):
         self.assertEqual(list(build_data.sentences("[3] 창업 순위 글\n가나는 좋습니다. 다라도 있습니다.")), ["가나는 좋습니다.", "다라도 있습니다."])
+
+
+class WeeklyGaps(unittest.TestCase):
+    """받은 답에 빈 곳이 있으면 자료를 묶지 않는다."""
+    W = ["2026-12-06", "2026-12-13", "2026-12-20"]
+
+    def test_complete(self):
+        self.assertEqual(build_data.problems(self.W, self.W[-1], {w: 5 for w in self.W}), [])
+
+    def test_missing_week(self):
+        self.assertTrue(any("12-13" in x for x in build_data.problems([self.W[0], self.W[2]], self.W[-1], {w: 5 for w in self.W})))
+        self.assertTrue(any("12-20" in x for x in build_data.problems(self.W[:2], self.W[-1], {w: 5 for w in self.W})))  # 마지막 주를 못 받음
+
+    def test_no_startup_answers(self):
+        self.assertTrue(any("0편" in x for x in build_data.problems(self.W, self.W[-1], {self.W[0]: 5, self.W[1]: 5})))
+        self.assertTrue(build_data.problems([], "2026-12-20", {}))
+
+    def test_fewer_than_before(self):
+        old = {"facts": {"weeks": [{"week": self.W[0], "answers": 8}]}}
+        self.assertTrue(any("줄었" in x for x in build_data.problems(self.W, self.W[-1], {w: 5 for w in self.W}, old)))
+
+
+class NewFacts(unittest.TestCase):
+    """AI가 GenRank를 출처로 단 답, 계약 전에 알 것을 말한 답, 순위를 받은 원문에서 다시 센다."""
+    @classmethod
+    def setUpClass(cls):
+        import json
+        cls.data = site_core.load()
+        cls.rank = {r["slug"]: r["rank"] for r in json.loads((build_data.GR / "rankings.json").read_text(encoding="utf-8"))["rankings"]}
+
+    def test_genrank_cited_adds_up(self):
+        g = self.data["facts"]["genrank_cited"]
+        self.assertEqual(g["cited"], len(g["rows"]))
+        self.assertEqual(g["cited"], sum(m["cited"] for m in g["by_model"]))
+        self.assertEqual(g["cited"], sum(w["cited"] for w in g["by_week"]))
+        self.assertEqual(g["answers"], sum(m["answers"] for m in g["by_model"]))
+        self.assertTrue(all(build_data.is_genrank(r["url"]) for r in g["rows"]))
+
+    def test_owner_advice_by_model_adds_up(self):
+        a = self.data["facts"]["owner_advice"]
+        self.assertEqual((sum(m["answers"] for m in a["by_model"]), sum(m["ask"] for m in a["by_model"])), (a["answers"], a["ask"]))
+
+    def test_rank_is_from_genrank(self):
+        ranked = [b for b in self.data["brands"] if b.get("rank")]
+        self.assertTrue(ranked)
+        for b in ranked:
+            self.assertIn(b["rank"], self.rank.values(), b["name"])
+            if b["slug"] in self.rank:
+                self.assertLessEqual(b["rank"], self.rank[b["slug"]], b["name"])
 
 
 if __name__ == "__main__":

@@ -11,6 +11,7 @@ import os
 import re
 import sys
 from collections import Counter
+from datetime import date, timedelta
 from html.parser import HTMLParser
 from pathlib import Path
 from urllib.parse import quote, unquote, urljoin, urlsplit
@@ -33,6 +34,8 @@ class Page(HTMLParser):
 
     cells: 자료에서 온 값 하나하나. [브랜드 slug, 값 이름, 글자]. 화면은 data-b(브랜드)와 data-f(값 이름)로 자리를 밝힌다.
     quotes: AI 답 인용. [문장, 바로 뒤 설명줄].
+    scopes: data-b가 붙은 줄이나 칸 하나하나. [브랜드 slug, 그 안에서 접힌 칸 밖에 있는 링크들, data-weeks].
+    named: 본문의 브랜드 페이지 링크. [주소, 그 자리의 data-b, 단추나 바로 가기인가]. open_links: 본문의 접힌 칸(details) 밖에 있는 링크.
     loose: 값 칸과 AI 답 인용을 뺀 본문. 칸이 있던 자리는 ¤로 남긴다. labels: 글자 대신 읽어 주는 설명(aria-label).
     """
 
@@ -42,6 +45,7 @@ class Page(HTMLParser):
         self.canonical, self.main, self.text, self.quote_text = "", [], [], []
         self.h1 = 0
         self.stack, self.scope, self.open_cells = [], [], []
+        self.marks, self.scopes, self.open_scopes, self.named, self.open_links = [], [], [], [], []
         self.cells, self.quotes, self.main_own, self.loose, self.labels = [], [], [], [], []
         self.feed(text)
         self.close()
@@ -51,6 +55,19 @@ class Page(HTMLParser):
         if tag not in VOID:
             self.stack.append(tag)
             self.scope.append(a.get("data-b") or (self.scope[-1] if self.scope else ""))
+            self.marks.append(f" {a.get('class', '')} ")
+            if a.get("data-b"):
+                self.scopes.append([a["data-b"], [], a.get("data-weeks")])
+                self.open_scopes.append((len(self.stack), self.stack.count("details"), self.scopes[-1]))
+        if tag == "a" and a.get("href"):
+            for _, folds, s in self.open_scopes:
+                if self.stack.count("details") == folds:
+                    s[1].append(a["href"])
+            if "main" in self.stack and "details" not in self.stack:
+                self.open_links.append(a["href"])
+            if "main" in self.stack and re.search(r"/brand/[^/]+/(?:$|#)", a["href"]):
+                self.named.append([a["href"], self.scope[-1], any(" quick " in m or " btn " in m for m in self.marks)])
+        if tag not in VOID:
             if a.get("data-f"):
                 self.cells.append([self.scope[-1], a["data-f"], ""])
                 self.open_cells.append((len(self.stack), self.cells[-1]))
@@ -76,6 +93,8 @@ class Page(HTMLParser):
             while self.stack.pop() != tag:
                 pass
             del self.scope[len(self.stack):]
+            del self.marks[len(self.stack):]
+            self.open_scopes = [s for s in self.open_scopes if s[0] <= len(self.stack)]
             self.open_cells = [c for c in self.open_cells if c[0] <= len(self.stack)]
 
     def handle_data(self, data):
@@ -200,7 +219,7 @@ def expected_numbers(b):
     if b.get("cost") and b["cost"].get("total"):
         out["부담금 합계"] = won(b["cost"]["total"])
     if b.get("startup"):
-        out["AI가 권한 답"] = f"{b['startup']}편"
+        out["이름이 나온 답"] = f"{b['startup']}편"
     return out
 
 
@@ -229,6 +248,8 @@ def cell_value(b, key):
         out = f"{count_of(b, key):,}" if count_of(b, key) else "0으로 적힘"
     elif key.endswith(("_rate", "_per100")) and (k := key.rsplit("_", 1)[0]) in COUNTS:
         out = f"{count_of(b, k) / b['stores'] * 100:.1f}" + ("%" if key.endswith("_rate") else "") if b["stores"] else None
+    elif key == "rank":
+        out = str(b["rank"]) if b.get("rank") else None
     elif key == "times":
         out = f"{b['chg'] / count_of(b, 'out'):.0f}" if count_of(b, "out") else None
     elif key.startswith("q:"):
@@ -258,6 +279,16 @@ def fact_values(data):
             "F.cost_n": money.get("cost_startup", {}).get("n"), "F.cost_same": money.get("cost_startup", {}).get("same"), "F.invest_n": money.get("cost_total_invest", {}).get("n")}
     low = {c["slug"] for c in F.get("low_close_claims", []) if "내세우" not in c["text"]}
     out["F.low_rest"] = sum(b["slug"] in low and b["chg"] > count_of(b, "out") for b in brands) - 1
+    loop = F.get("genrank_cited", {})
+    if loop:  # 줄 하나하나에서 다시 센다
+        rows, weeks = loop["rows"], [w["week"] for w in F.get("weeks", [])]
+        out |= {"F.gr_answers": sum(m["all"] for m in data["model_answers"].values()), "F.gr_cited": len(rows), "F.gr_models": len({r["model"] for r in rows}), "F.gr_weeks": len({r["week"] for r in rows}),
+                "F.gr_startup_weeks": len({r["week"] for r in rows if r["q"].endswith("best-general-7")})} | {f"W.{w}": sum(r["week"] == w for r in rows) for w in weeks}
+    for k, name in (("days14", "F.days14"), ("adviser", "F.adviser")):
+        if "before_contract" in F:
+            out[name] = len(F["before_contract"][k])
+    for m, v in data.get("model_answers", {}).items():
+        out |= {f"M.{m}.answers": v["startup"], f"M.{m}.ask": sum(r["model"] == m for r in own.get("ask_rows", []))}
     for u in unmatched:
         out["U." + u["name"]] = u["mentions"]
     for q in data["questions"]:
@@ -271,6 +302,7 @@ def fact_values(data):
         out |= {f"F.{k}_per100": f"{out[f'F.{k}'] / out['F.stores'] * 100:.0f}" for k in ("out", "chg")}
     if "size_matched" in F:
         out["F.rank"] = f"{F['size_matched']['chg_rank_median']:.0f}"
+        out["F.out_rank"] = f"{F['size_matched']['out_rank_median']:.0f}"
     if "cost_total_invest" in money:
         out["F.invest_ratio"] = f"{money['cost_total_invest']['ratio_median']:.2f}"
     return {k: v if isinstance(v, str) else f"{v:,}" for k, v in out.items() if v is not None}
@@ -279,7 +311,7 @@ def fact_values(data):
 def wrong_cells(where, page, by, facts):
     bad = []
     for slug, key, text in page.cells:
-        want = facts.get(key) if key[:2] in ("F.", "S.", "Q.", "U.") else cell_value(by[slug], key) if slug in by else None
+        want = facts.get(key) if key[:2] in ("F.", "S.", "Q.", "U.", "W.", "M.") else cell_value(by[slug], key) if slug in by else None
         if re.sub(r"\s+", "", text) != want:
             bad.append(f"{where}: {slug or '합계'} {key} '{text.strip()}' (자료는 {want})")
     return bad
@@ -322,7 +354,7 @@ def check_values(rep, pages, files, data):
     brands, by, facts = data["brands"], {b["slug"]: b for b in data["brands"]}, fact_values(data)
     F = data["facts"]
     own = F.get("owner_advice", {})
-    shared = own.get("ask_rows", []) + own.get("list_rows", [])
+    shared = own.get("ask_rows", []) + own.get("list_rows", []) + [x for v in F.get("before_contract", {}).values() for x in v]
     rows = {b["slug"]: b.get("said", []) + [c for c in F.get("low_close_claims", []) if c["slug"] == b["slug"]] for b in brands}
     every = {(x["text"], x["model"], x["week"]) for v in [shared, *rows.values()] for x in v}
 
@@ -358,7 +390,7 @@ def check_values(rep, pages, files, data):
     rep.add("브랜드 페이지 글과 설명문에 자료 밖 숫자 없음", len(brands), bad)
     p = pages.get("found/index.html")
     if p and own:
-        ok = {facts[k] for k in ("F.answers", "F.ask", "F.list")}
+        ok = {facts[k] for k in ("F.answers", "F.ask", "F.list")} | {facts.get(k) for _, k, _ in p.cells if k[:2] in ("F.", "M.", "W.")}
         text = "".join(p.main_own) + p.meta.get("description", "")
         bad = [f"{x}편" for x in re.findall(r"(?<![\d,])(\d[\d,]*)편", text) if x not in ok]
         stars = [b for b in brands if any(c[0] == b["slug"] and c[1] == "chg" for c in p.cells)]
@@ -428,6 +460,8 @@ def check_values(rep, pages, files, data):
         bad += [f"assets/brands.json: {s} 없음" for s in by if s not in lite]
         for slug, x in lite.items():
             total += 1
+            if not x.get("gr", "").endswith(f"/e/{quote(slug)}"):
+                bad.append(f"assets/brands.json: {slug} GenRank 주소")
             p = Page(f'<div data-b="{slug}">' + "".join(v for _, v in x["rows"]) + "</div>")
             bad += wrong_cells("assets/brands.json", p, by, facts)
             bad += [f"assets/brands.json: {slug} 항목 이름의 {n}편" for label, _ in x["rows"] for n in re.findall(r"(\d+)편", label) if n != facts["F.answers"]]
@@ -503,7 +537,7 @@ def run(site_url="", base="", release=False):
     sectors = sorted({b["sector"] for b in brands})
     rep.add("업종(카테고리)마다 주소 sector/<업종>/", len(sectors), [f"sector/{sector_slug(s)}/" for s in sectors if f"sector/{sector_slug(s)}/index.html" not in files])
     total, bad = 0, []
-    for b in brands + [{"slug": "practice"}]:
+    for b in brands:
         total += 1
         f = f"assets/b/{b['slug']}.json"
         ids = [q["id"] for q in json.loads((SITE / f).read_text(encoding="utf-8")).get("q", [])] if f in files else []
@@ -511,7 +545,7 @@ def run(site_url="", base="", release=False):
             bad.append(f"{f}: 질문 {len(ids)}개")
         elif f not in files and "call/index.html" in files:
             bad.append(f"{f} 없음")
-    rep.add("통화 화면이 읽는 브랜드별 질문 파일(연습 포함)", total, bad)
+    rep.add("통화 화면이 읽는 브랜드별 질문 파일", total, bad)
 
     # ── 링크
     total, bad = 0, []
@@ -562,6 +596,44 @@ def run(site_url="", base="", release=False):
     want = {f"brand/{b['slug']}/index.html": f"/e/{quote(b['slug'])}" for b in brands}
     want |= {f"q/{q['slug']}/index.html": f"/q/{q['slug']}" for q in questions}
     rep.add("브랜드·질문마다 자기 GenRank 페이지로 가는 링크", len(want), [f for f, tail in want.items() if f not in pages or not any(u.startswith(GENRANK) and urlsplit(u).path.endswith(tail) for u in pages[f].links)])
+    # 쪽에 하나가 아니라, 브랜드 이름이나 숫자가 나오는 줄마다 그 브랜드의 GenRank 링크가 접힌 칸 밖에 있어야 한다
+    entity = lambda links, slug: sum(u.startswith(GENRANK) and urlsplit(u).path.endswith(f"/e/{quote(slug)}") for u in links)
+    total, bad = 0, []
+    for f, p in pages.items():
+        own = f.startswith("brand/") and f.split("/")[1]
+        if own:  # 자기 페이지는 머리와 전단지, 두 군데에 있어야 한다
+            total += 1
+            bad += [] if entity(p.open_links, own) >= 2 else [f"{f}: 머리나 전단지에 링크 없음"]
+            continue
+        total += len(p.scopes)
+        bad += [f"{f}: {slug} 줄에 링크 없음" for slug, links, _ in p.scopes if not entity(links, slug)]
+        for href, scope, button in p.named:
+            slug = unquote(href.split("/brand/")[1].split("/")[0])
+            bad += [] if button or scope == slug else [f"{f}: {slug} 이름이 data-b 줄 밖에 있음"]
+        asked = {m.group(1) for u in p.links if (m := re.search(r"(?<!ko-kr)/q/([\w-]+)/$", u)) and not u.startswith("http")}
+        total += len(asked)
+        bad += [f"{f}: 질문 {s}의 GenRank 링크 없음" for s in asked if not any(u.startswith(GENRANK) and u.endswith(f"/q/{s}") for u in p.links)]
+    rep.add("브랜드가 나오는 줄마다 GenRank 브랜드 링크, 질문마다 질문 링크", total, bad)
+    rep.add("업종 화면에 GenRank 외식 프랜차이즈 링크", len(sectors), [s for s in sectors if (p := pages.get(f"sector/{sector_slug(s)}/index.html")) and not any(u.startswith(GENRANK) and "/c/" in u for u in p.links)])
+
+    # ── 주간 갱신: 빠진 주, 답이 0편인 주
+    weeks, by_week = data.get("weeks", []), {w["week"]: w["answers"] for w in data["facts"].get("weeks", [])}
+    bad = [] if data["facts"]["startup_answers"] else ["창업 질문의 답이 0편"]
+    if weeks:
+        first, last = date.fromisoformat(weeks[0]), date.fromisoformat(data["latest_week"])
+        want = [(first + timedelta(days=7 * i)).isoformat() for i in range((last - first).days // 7 + 1)]
+        bad += [f"{w} 주가 빠짐" for w in want if w not in weeks] + [f"{w} 주의 창업 질문 답 0편" for w in weeks if not by_week.get(w)]
+        bad += [f"{b['slug']}: 주별 편수의 합이 창업 답 수와 다름" for b in brands if sum(w["startup"] for w in b["by_week"]) != b["startup"]]
+        bad += [f"첫 화면 {slug}: 주별 편수가 자료와 다름" for slug, _, v in home.scopes if v is not None and v != ",".join(str(w["startup"]) for w in next(b for b in brands if b["slug"] == slug)["by_week"])]
+    rep.add("측정 주가 빠지지 않고 주마다 창업 질문 답이 있음", max(1, len(weeks)), bad)
+
+    # ── 안 될 때의 안내와 빈 화면의 뼈대가 첫 HTML에 있음
+    if "call/index.html" in pages:
+        bad = [f"{f}: {i} 없음" for f in ("call/index.html", "note/index.html", "compare/index.html") for i in ("msg-slow", "msg-fail", "msg-gone") if f not in pages or i not in pages[f].ids]
+        bad += [f"{f}: 스크립트가 꺼졌을 때의 안내 없음" for f in ("call/index.html", "note/index.html", "compare/index.html") if f not in pages or "스크립트가 꺼져 있습니다" not in "".join(pages[f].text)]
+        bad += [f"첫 화면: {i} 없음" for i in ("f-empty", "store-warning", "old-week") if i not in home.ids]
+        rep.add("오류·빈 결과·늦을 때 안내가 첫 HTML에 있음", 15, bad)
+
     rep.add(f"측정 주({data['latest_week']}) 표기", n, [f for f, p in pages.items() if "측정 주" not in " ".join(p.text) or data["latest_week"] not in " ".join(p.text)])
 
     # ── 문구

@@ -19,6 +19,9 @@ STARTUP_Q = "restaurant-brands-best-general-7"
 CHECK_NOTE = "값이 이례적임, 원문 확인"
 e = html.escape
 _data = None
+# 저장이 막혔을 때와 새 측정이 오래 없을 때의 안내. 첫 HTML에 숨겨 두고 src/app.js가 보인다
+STORE_FAIL = "이 브라우저는 저장이 막혀 있거나 자리가 없습니다. 이 화면을 닫으면 적은 것이 사라지니, 끝나기 전에 복사하거나 인쇄해 두세요."
+OLD_WEEK = "새 측정을 두 주 넘게 받지 못했습니다. 지금 보이는 것은 마지막으로 받은 주의 자료입니다."
 
 
 def load():
@@ -144,13 +147,23 @@ def gr_q(slug):
     return f"{GR}/q/{slug}"
 
 
+def gr_c():
+    """GenRank의 외식 프랜차이즈 순위표."""
+    return f"{GR}/c/{load()['category']['key']}"
+
+
+def gr_link(b):
+    """브랜드 이름이나 숫자가 나오는 줄마다 붙이는, 그 브랜드의 GenRank 페이지로 가는 링크. check_site.py가 줄마다 있는지 본다."""
+    return f'<a class="gr" href="{gr_entity(b)}"><span class="sr">{e(b["name"])}, </span>GenRank에서 보기</a>'
+
+
 # ── 조각
-SLIP = "<span>010-<b>○○○○</b>-<b>○○○○</b></span>"  # 쪽지에 적힌 번호 자리. src/app.js와 같은 글자
+SLIPS = ["첫 통", "두 통", "세 통", "네 통", "다섯 통", "여섯 통", "일곱 통", "여덟 통", "아홉 통", "열 통"]  # 쪽지에 적힌 글자. src/app.js와 같은 글자
 
 
 def tabs(torn=()):
     """전단지 아래의 쪽지 열 장. torn: 뜯긴 자리 번호(0부터)."""
-    li = "".join(f'<li class="{"torn" if i in torn else ""}">{SLIP}</li>' for i in range(10))
+    li = "".join(f'<li class="{"torn" if i in torn else ""}"><span>{x}</span></li>' for i, x in enumerate(SLIPS))
     return f'<ol class="tabs" aria-hidden="true">{li}</ol>'
 
 
@@ -173,8 +186,9 @@ def quote_block(s, big=False):
     """AI 답 원문 한 문장 + AI 이름 + 측정 주 + 물은 말 + GenRank 링크."""
     q = question(s["q"]) if "q" in s else question(STARTUP_Q)
     cls = ' class="big"' if big else ""
+    head = f" · 답의 ‘{e(s['head'])}’ 제목 아래에 적힌 말" if s.get("head") else ""
     return f"""<figure class="said"><blockquote{cls}><p>{e(s['text'])}</p></blockquote>
-<figcaption>{e(s['model'])} · 측정 주 {s['week']} · “{e(q['text'])}”에 대한 답 · <a href="{gr_q(q['slug'])}">GenRank에서 보기</a></figcaption></figure>"""
+<figcaption>{e(s['model'])} · 측정 주 {s['week']} · “{e(q['text'])}”에 대한 답{head} · <a href="{gr_q(q['slug'])}">GenRank에서 이 질문의 답 보기</a></figcaption></figure>"""
 
 
 def tidy_dots(doc):
@@ -189,7 +203,7 @@ def page(path, title, desc, body, og="og/home.png", cls="", scripts=("app.js",),
     d = load()
     canonical = f'<link rel="canonical" href="{SITE_URL}/{quote(path)}">\n<meta property="og:url" content="{SITE_URL}/{quote(path)}">' if SITE_URL else ""
     og_url = f"{SITE_URL}/{quote(og)}" if SITE_URL else url(quote(og))
-    nav = [("", "브랜드 찾기"), ("note/", "내 통화"), ("list/", "명단 받는 법"), ("found/", "찾은 것")]
+    nav = [("", "브랜드 찾기"), ("note/", "내 장부"), ("list/", "명단 받는 법"), ("found/", "찾은 것")]
     links = "".join(f'<a href="{url(p)}"{" aria-current=page" if p == path else ""}>{t}</a>' for p, t in nav)
     doc = f"""<!doctype html>
 <html lang="ko">
@@ -217,7 +231,8 @@ def page(path, title, desc, body, og="og/home.png", cls="", scripts=("app.js",),
 <a class="skip" href="#main">본문으로 건너뛰기</a>
 <header class="top"><div class="wrap"><a class="mark" href="{url()}">{NAME}</a><nav aria-label="주 메뉴">{links}</nav></div></header>
 <main id="main">
-<p class="banner" id="store-warning" role="status" hidden></p>
+<p class="banner" id="store-warning" role="status" data-fail="{STORE_FAIL}" hidden></p>
+<p class="banner quiet" id="old-week" hidden>{OLD_WEEK}</p>
 {body}
 </main>
 <footer class="foot"><div class="wrap">

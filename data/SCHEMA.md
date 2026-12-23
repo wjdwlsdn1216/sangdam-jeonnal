@@ -29,6 +29,7 @@
 |---|---|
 | `weeks` | 받은 측정 주(그 주 시작일) 목록 |
 | `latest_week` | 가장 최근 주 |
+| `ranking` | GenRank 외식 프랜차이즈 순위에서 받은 것 `{week, listed(받은 줄 수), total(전체 수)}` |
 | `ftc_year` | 쓰는 공정위 자료의 연도 이름("2025") |
 | `ftc_basis` | 그 자료의 기준 시점("2024년 말"). 위 설명 참고 |
 | `models` | 9주 동안 나온 AI 이름 전체. 한 주에 다 답한 것이 아니다(`facts.ai_counts`) |
@@ -50,8 +51,9 @@
 | `ftc_name`, `corp`, `sector` | 공정위 브랜드명, 법인명, 업종(중분류). `sector` 값 끝에 공백이 있는 업종이 있다("아이스크림/빙수 "). 표시할 때만 다듬는다 |
 | `startup` | 창업 질문 답 가운데 이 브랜드가 나온 편수. 분모 `facts.startup_answers` |
 | `mentions` | 8개 질문 전체에서 나온 편수 |
+| `rank` | 이번 측정 주 AI 언급 순위(GenRank `/rankings`가 준 값). 100위까지만 받으므로 없으면 null. 합친 이름이 여럿이면 가장 앞선 것. 품질이나 판매 순위가 아니다 |
 | `q` | 질문 slug별 편수 |
-| `said[]` | AI가 이 브랜드를 권하며 한 말, 최대 4개 `{q, model, week, text, score}`. 이름이 든 문장 가운데 권한 까닭이 담긴 것을 `said_score` 규칙으로 고르고 창업 질문 답을 앞에 둔다. 굵은 글씨·출처 번호·표 칸 표시만 지운 원문. `score`는 고르는 데만 쓰고 화면에 내지 않는다. 비어 있을 수 있다 |
+| `said[]` | AI 답에서 이 브랜드를 두고 한 말, 최대 4개 `{q, model, week, text, score}`. 이름이 든 문장 가운데 권한 까닭이 담긴 것을 `said_score` 규칙으로 고르고 창업 질문 답을 앞에 둔다. 굵은 글씨·출처 번호·표 칸 표시만 지운 원문. `score`는 고르는 데만 쓰고 화면에 내지 않는다. 비어 있을 수 있다 |
 | `first_week`, `last_week` | 처음·마지막으로 나온 주 |
 | `by_model` | AI 이름별 `{startup, all}` 편수. 나오지 않은 AI는 빠져 있다 |
 | `by_week[]` | 주별 `{week, startup, all}`. 모든 주가 들어 있다. 창업 질문의 주별 답 수가 8편에서 6편으로 줄었으므로 `facts.weeks[].answers`를 분모로 함께 쓴다 |
@@ -154,7 +156,9 @@
   - `suspect_sales_repeated`: `sales_jump` 표시가 붙은 평균매출(÷12)이 답에 그대로 나옴. `ftc_sales`, `ftc_sales_prev`(전년 자료). 답 본문의 추천 문장이 아니라 출처 설명에 나온 것도 있다.
   - `zero_store_called_solid`: 가맹점 0곳 브랜드를 든 문장에 "가맹점 수가 탄탄/많" 표현이 있음.
 - `ai_counts`: AI 가짓수. `total`(9주 전체에 한 번이라도 답한 종류), `startup_total`(창업 질문만), `startup_latest`·`startup_latest_models`(최근 주에 창업 질문에 답한 종류), `min`·`max`(질문·주 한 칸에서 답한 종류 수의 최소·최대), `by_question[slug][]`(`week`, `asked` 물어본 수, `answered` 답한 수, `no_answer` 답이 비어 있던 AI), `active[]`(`model`, `first_week`, `last_week`). 화면에 "AI 9종에게 물었다"고만 쓰면 한 주에 9종이 답한 것으로 읽힌다. "9주 동안 9종, 한 주에 5~8종"처럼 `total`과 `min`·`max`를 함께 쓴다.
-- `low_close_claims[]`: "낮은 폐점률", "폐점률 0.0%", "폐업률 1% 미만" 같은 말이 브랜드 이름과 한 문장(표는 한 줄)에 있는 창업 질문 답. `{name, slug, model, week, text}`. `build_data.py`의 `LOW_CLOSE` 규칙이고, 이 표현이 실제로 있는 브랜드에만 폐점·주인 바뀜 대비를 쓴다.
-- `owner_advice`: 창업 질문 답 가운데 점주를 만나거나 물어보라고 한 답과, 가까운 가맹점 명단(현황 문서)을 받으라고 한 답. `answers`(분모), `ask`·`list`(답 편수), `ask_rows[]`·`list_rows[]`(`{model, week, text}`, 걸린 문장). 정해 둔 말로 찾은 것이라 돌려 말한 것은 세지 못한다.
-- `turnover`: 창업 질문에 나오고 공정위와 연결된 브랜드의 합계. `brands`, `stores`, `new`, `end`, `cancel`, `chg`, `top_chg[]`(명의 변경이 많은 다섯 곳 `{name, slug, chg}`). 큰 브랜드의 몫이 크므로 "AI가 권한 곳이 더 많이 바뀐다"는 근거로 쓰지 않는다(`size_matched`).
+- `low_close_claims[]`: "낮은 폐점률", "폐점률 0.0%", "폐업률 1% 미만" 같은 말이 브랜드 이름과 한 문장(표는 한 줄)에 있는 창업 질문 답. `{name, slug, model, week, text, head}`. 브랜드 이름만 적은 제목 아래의 줄이면 그 제목을 `head`에 적고, 화면에도 제목을 함께 밝힌다. 이름과 한 문장이면 `head`는 빈 값. `build_data.py`의 `LOW_CLOSE`와 `low_close_said()` 규칙이고, 이 표현이 실제로 있는 브랜드에만 폐점·주인 바뀜 대비를 쓴다.
+- `owner_advice`: 창업 질문 답 가운데 점주를 만나거나 물어보라고 한 답과, 가까운 가맹점 명단(현황 문서)을 받으라고 한 답. `answers`(분모), `ask`·`list`(답 편수), `ask_rows[]`·`list_rows[]`(`{model, week, text}`, 걸린 문장), `by_model[]`(AI별 `{model, answers, ask}`). 정해 둔 말로 찾은 것이라 돌려 말한 것은 세지 못한다.
+- `genrank_cited`: AI가 GenRank.com을 출처로 단 답(8개 질문 전체). 출처 주소의 도메인이 genrank.com인 것만 센다. `answers`(분모, 정상 답 전체), `cited`(그런 답의 편수), `by_model[]`(`{model, answers, cited}`), `by_week[]`(`{week, cited, of}`), `startup_weeks`(창업 질문에서 그런 답이 있던 주), `rows[]`(`{q, week, model, url, title}`). 출처로 달렸다는 뜻이고, 그 때문에 추천이 바뀌었다는 뜻은 아니다.
+- `before_contract`: 창업 질문 답 가운데 계약 전 14일을 말한 답 `days14[]`와 가맹거래사를 말한 답 `adviser[]`. `{model, week, text}`. 정해 둔 말(`DAYS14`, `ADVISER`)로 찾는다.
+- `turnover`: 창업 질문에 나오고 공정위와 연결된 브랜드의 합계. `brands`, `stores`, `new`, `end`, `cancel`, `chg`, `top_chg[]`(명의 변경이 많은 다섯 곳 `{name, slug, chg}`). 큰 브랜드의 몫이 크므로 "AI 답에 나온 곳이 더 많이 바뀐다"는 근거로 쓰지 않는다(`size_matched`).
 - `flags`: 표시 요약. `brands`, `needs_check`, `any`, `startup_needs_check`, `codes`(code별 브랜드 수).

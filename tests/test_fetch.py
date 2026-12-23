@@ -147,6 +147,64 @@ class GenrankMain(Base):
         self.assertIn("답이 없는 주 1건", text)
         self.assertFalse((self.out / "results/q1/2026-01-04.json").exists())
 
+    def test_empty_latest_week_is_failure(self):
+        """새 주가 일부만 왔을 때 성공으로 끝나면 '답 0편 중 0편'인 화면이 배포된다."""
+        self.urlopen.side_effect = self.lists() + [ok({"responses": [1]}), ok({"responses": []})]
+        code, text = self.run_main()
+        self.assertEqual(code, 2)
+        self.assertIn("2026-01-11", text)
+        self.assertFalse((self.out / "results/q1/2026-01-11.json").exists())
+
+    def two(self):
+        """질문 둘, 주 둘(2026-01-04, 01-11)."""
+        a, b, c = self.lists()
+        q = [{"slug": s, "status": "active", "first_measured_week": "2026-01-04"} for s in ("q1", "q2")]
+        return [a, ok({"questions": q}), c]
+
+    @staticmethod
+    def ai(n):
+        return {"responses": [{"model_id": f"m{i}"} for i in range(n)]}
+
+    def put(self, q, week, n):
+        fetch_genrank.save(f"results/{q}/{week}.json", self.ai(n))
+
+    def saved(self, q, week):
+        return len(json.loads((self.out / f"results/{q}/{week}.json").read_text(encoding="utf-8"))["responses"])
+
+    def test_partial_answers_are_fetched_again(self):
+        """한 질문에 AI 일부의 답만 받아 두었으면 다 받은 것으로 보지 않는다."""
+        for q, w, n in (("q1", "2026-01-04", 3), ("q2", "2026-01-04", 3), ("q1", "2026-01-11", 3), ("q2", "2026-01-11", 1)):
+            self.put(q, w, n)
+        self.urlopen.side_effect = self.two() + [ok(self.ai(3))]
+        self.assertEqual(self.run_main()[0], 0)
+        self.assertEqual(self.urlopen.call_count, 4)
+        self.assertEqual(self.saved("q2", "2026-01-11"), 3)
+
+    def test_partial_latest_week_is_failure(self):
+        for q in ("q1", "q2"):
+            self.put(q, "2026-01-04", 3)
+        self.urlopen.side_effect = self.two() + [ok(self.ai(3)), ok(self.ai(2))]
+        code, text = self.run_main()
+        self.assertEqual(code, 2)
+        self.assertIn("q2 2종", text)
+
+    def test_whole_week_smaller_than_last_is_checked_once_more_then_accepted(self):
+        """그 주 전체가 지난 주보다 적으면 다시 받아 보고, 그래도 같으면 묻는 AI가 준 것으로 보고 멈추지 않는다."""
+        for q in ("q1", "q2"):
+            self.put(q, "2026-01-04", 3)
+            self.put(q, "2026-01-11", 2)
+        self.urlopen.side_effect = self.two() + [ok(self.ai(2)), ok(self.ai(2))]
+        code, text = self.run_main()
+        self.assertEqual((code, self.urlopen.call_count), (0, 5))
+        self.assertIn("2종으로 그 전 주의 3종보다", text)
+
+    def test_smaller_answer_does_not_replace_saved_one(self):
+        for q, w, n in (("q1", "2026-01-04", 3), ("q2", "2026-01-04", 2), ("q1", "2026-01-11", 3), ("q2", "2026-01-11", 3)):
+            self.put(q, w, n)
+        self.urlopen.side_effect = self.two() + [ok(self.ai(1))]
+        self.assertEqual(self.run_main()[0], 0)
+        self.assertEqual(self.saved("q2", "2026-01-04"), 2)
+
     def test_list_failure_keeps_old_lists(self):
         (self.out / "runs.json").write_text("old", encoding="utf-8")
         self.urlopen.side_effect = self.lists()[:1] + [http_error(404), ok({"rankings": [1]})]

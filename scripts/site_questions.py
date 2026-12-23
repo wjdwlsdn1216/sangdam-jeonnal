@@ -1,7 +1,7 @@
-"""브랜드 숫자에서 질문을 만든다. 점주에게 물을 질문(전화), 본사에 물을 질문(상담), 연습용 가짜 가게.
+"""브랜드 숫자에서 질문을 만든다. 점주에게 물을 질문(전화)과 본사에 물을 질문(상담).
 
 점주 질문 하나의 모양
-- id, ask(묻는 말), why(이 브랜드에서 묻는 까닭), opts[{v 저장값, t 단추 글, f 되물을 까닭이 되는 답인가}]
+- id, short(장부에 적는 짧은 말), ask(묻는 말), why(이 브랜드에서 묻는 까닭), opts[{v 저장값, t 단추 글, f 되물을 까닭이 되는 답인가}]
 - fact(결과 화면의 '자료' 칸), said(결과 화면의 'AI가 한 말' 칸)
 - back(본사에 되물을 문장. {n} 이 질문에 답한 점주 수, {k} f가 붙은 답을 한 점주 수)
 - none(아직 답이 없을 때 본사에 먼저 물을 문장), w(먼저 고르는 무게)
@@ -9,7 +9,7 @@
 import re
 from functools import cache
 
-from site_core import STARTUP_Q, basis, cost_total, facts, flagged, norm, pct, term, load, told, usable, won, year
+from site_core import STARTUP_Q, basis, cost_total, facts, flagged, gr_entity, norm, pct, term, load, told, usable, won, year
 
 # 대표 인용을 고르는 규칙: 부정적인 말만 있는 문장과 다른 브랜드를 설명하는 문장은 쓰지 않는다
 BAD = re.compile(r"매출이 적은|매출은? [^.]{0,20}낮|낮게 나|낮아|감소|줄었|단점|부담이 (?:크|큰|높)|떨어|적자|위험|과포화|우려|낮은 등급|계약 종료|어렵|보수적|확정되지|주의")
@@ -27,9 +27,9 @@ def monthly(k):
 
 
 def low_close(b):
-    """이 브랜드를 '폐점률이 낮다'며 소개한 답. 브랜드가 내세운다고 옮긴 말은 뺀다. 표의 한 줄보다 문장, 짧은 것부터."""
+    """이 브랜드를 '폐점률이 낮다'며 소개한 답. 브랜드가 내세운다고 옮긴 말은 뺀다. 한 문장 안에 이름이 있는 것, 표의 한 줄보다 문장, 짧은 것부터."""
     rows = [x for x in facts()["low_close_claims"] if x["slug"] == b["slug"] and "내세우" not in x["text"]]
-    return sorted(rows, key=lambda x: (x["text"].count(" · "), len(x["text"])))
+    return sorted(rows, key=lambda x: (bool(x.get("head")), x["text"].count(" · "), len(x["text"])))
 
 
 @cache
@@ -58,7 +58,7 @@ def beaten(text, names):
 
 def lead_said(b, q=None):
     """화면 맨 앞에 놓을 AI 답 한 문장. 창업 질문의 답, 완결된 문장, 까닭이 많은 문장 순서. 마땅한 것이 없으면 None."""
-    low = [x | {"q": STARTUP_Q} for x in low_close(b) if " · " not in x["text"]] if b.get("slug") else []
+    low = [x | {"q": STARTUP_Q} for x in low_close(b) if " · " not in x["text"] and not x.get("head")] if b.get("slug") else []
     if low and q in (None, STARTUP_Q):
         return low[0]
     called = [b["name"], *(a["name"] for a in b.get("aliases", []))]
@@ -125,7 +125,7 @@ def owner_questions(b):
         told = f"자료에는 {y} 명의 변경이 0으로 적혀 있습니다. 그 뒤에 넘긴 가게인지, 어떤 사정이었는지 알려 주실 수 있나요?"
     qs.append({
         "id": "own", "w": 5 if chg_rate >= 0.05 else 2, "first": 0 if low or chg_rate >= 0.05 else 2,
-        "ask": "처음부터 이 가게를 하셨나요, 다른 분에게 넘겨받으셨나요?", "why": why,
+        "short": "넘겨받은 가게인가요?", "ask": "처음부터 이 가게를 하셨나요, 다른 분에게 넘겨받으셨나요?", "why": why,
         "opts": [opt("first", "처음부터 했음"), opt("took", "넘겨받았음", True), opt("skip", "말하기 어렵다고 함")],
         "fact": moved, "said": low[0]["text"] if low else "",
         "back": f"답한 점주 {{n}}명 중 {{k}}명이 가게를 넘겨받았다고 했습니다. {told}",
@@ -134,7 +134,7 @@ def owner_questions(b):
     if chg_rate >= 0.05:
         qs.append({
             "id": "refee", "w": 3, "first": 1,
-            "ask": "가게를 넘기거나 넘겨받을 때 본사에 따로 내는 돈이 있다고 들으셨나요?",
+            "short": "넘길 때 본사에 내는 돈이 있나요?", "ask": "가게를 넘기거나 넘겨받을 때 본사에 따로 내는 돈이 있다고 들으셨나요?",
             "why": f"명의 변경 비율이 {pct(chg_rate)}라서 나중에 넘길 때 드는 돈도 알아 둘 만합니다.",
             "opts": [opt("no", "없다고 들음"), opt("yes", "있다고 들음", True), opt("skip", "모름")],
             "fact": "자료에 없음", "said": "",
@@ -152,12 +152,12 @@ def owner_questions(b):
         why = fact + ". 그래서 점주에게 바로 묻습니다."
         back = "답한 점주 {n}명 중 {k}명이 계약 전에 들은 매출보다 적다고 했습니다. 예상 매출을 어느 매장으로 계산했는지 서면으로 받을 수 있나요?"
         opts = [opt("more", "들은 것보다 많음"), opt("same", "비슷함"), opt("less", "들은 것보다 적음", True), opt("skip", "답하지 않음")]
-    qs.append({"id": "sales", "w": 5, "first": 3, "ask": ask, "why": why, "opts": opts, "fact": fact, "said": "", "back": back,
+    qs.append({"id": "sales", "w": 5, "first": 3, "short": "매출이 신고된 평균보다 적은가요?" if sales else "매출이 들은 것보다 적은가요?", "ask": ask, "why": why, "opts": opts, "fact": fact, "said": "", "back": back,
                "none": "제 예정지와 상권·평수가 비슷한 매장의 매출을 서면으로 받을 수 있나요?"})
 
     cost_fact = f"신고된 창업 비용 합계 {won(cost)}(점포 보증금·권리금 제외)" if cost else "신고된 창업 비용 값이 이례적이라 쓰지 않음" if cost_total(b) else "창업 비용이 0으로 적힘(비어 있을 수 있음)" if cost_total(b) == 0 else "창업 비용 기재 없음"
     qs.append({
-        "id": "cost", "w": 4, "first": 4, "ask": "처음 들은 창업 비용 말고 더 들어간 돈이 있었나요?", "why": cost_fact,
+        "id": "cost", "w": 4, "first": 4, "short": "창업 비용이 더 들었나요?", "ask": "처음 들은 창업 비용 말고 더 들어간 돈이 있었나요?", "why": cost_fact,
         "opts": [opt("no", "거의 없었음"), opt("some", "조금 더 들었음"), opt("lot", "많이 더 들었음", True), opt("skip", "답하지 않음")],
         "fact": cost_fact, "said": "",
         "back": "답한 점주 {n}명 중 {k}명이 처음 들은 것보다 돈이 많이 더 들었다고 했습니다. " + (f"신고된 창업 비용 {won(cost)}에 없는 항목과 금액을 적어 주실 수 있나요?" if cost else "문을 열 때까지 드는 돈을 항목별로 적어 주실 수 있나요?"),
@@ -165,7 +165,7 @@ def owner_questions(b):
 
     if new_rate >= 0.15:
         qs.append({
-            "id": "near", "w": 4, "first": 5, "ask": "가게를 연 뒤에 가까운 곳에 같은 브랜드가 또 생겼나요?",
+            "id": "near", "w": 4, "first": 5, "short": "가까이에 같은 브랜드가 또 생겼나요?", "ask": "가게를 연 뒤에 가까운 곳에 같은 브랜드가 또 생겼나요?",
             "why": f"{y} 새로 연 곳 {b['new']:,}곳, 가맹점의 {pct(new_rate)}",
             "opts": [opt("no", "안 생겼음"), opt("ok", "생겼지만 괜찮음"), opt("hit", "생겨서 손님이 줄었음", True), opt("skip", "모름")],
             "fact": f"{y} 새로 연 곳 {b['new']:,}곳", "said": "",
@@ -174,7 +174,7 @@ def owner_questions(b):
     if odd or out and (out_rate >= 0.05 or out > b["chg"]):
         ended = "종료·신규 값이 가맹점 수 변화와 맞지 않아 쓰지 않음" if odd else f"{y} 끝난 계약 {out:,}곳"
         qs.append({
-            "id": "quit", "w": 4, "first": 5.5 if not odd and out <= b["chg"] else 1.5 if odd or low else -1, "ask": "이 브랜드를 하다가 그만둔 가게를 아시나요? 왜 그만뒀다고 들으셨나요?",
+            "id": "quit", "w": 4, "first": 5.5 if not odd and out <= b["chg"] else 1.5 if odd or low else -1, "short": "그만둔 가게를 아나요?", "ask": "이 브랜드를 하다가 그만둔 가게를 아시나요? 왜 그만뒀다고 들으셨나요?",
             "why": ended + ("." if odd else f"(종료 {b['end']:,}곳, 해지 {b['cancel']:,}곳)" if b["end"] and b["cancel"] else ""),
             "opts": [opt("none", "모름"), opt("own", "개인 사정·계약 만료"), opt("money", "장사가 안 돼서", True), opt("hq", "본사와 문제로", True)],
             "fact": ended, "said": low[0]["text"] if low else "",
@@ -182,7 +182,7 @@ def owner_questions(b):
             "none": f"{y} 계약이 끝난 {out:,}곳은 어떤 까닭이었나요?" if out else "최근에 계약이 끝난 가맹점은 몇 곳이고 어떤 까닭이었나요?"})
     if not big or b.get("change", {}).get("falling_2y"):
         qs.append({
-            "id": "help", "w": 3, "first": 5.7, "ask": "본사가 약속한 교육이나 지원을 실제로 받으셨나요?",
+            "id": "help", "w": 3, "first": 5.7, "short": "약속한 지원을 받았나요?", "ask": "본사가 약속한 교육이나 지원을 실제로 받으셨나요?",
             "why": "가맹점 수가 두 해 이어 줄었습니다." if big else f"자료의 가맹점 수가 {n}곳입니다." if n else "자료의 가맹점 수가 0으로 적혀 있습니다(비어 있을 수 있음).",
             "opts": [opt("yes", "받았음"), opt("part", "일부만 받았음", True), opt("no", "못 받았음", True), opt("skip", "답하지 않음")],
             "fact": "자료에 없음", "said": "",
@@ -191,7 +191,7 @@ def owner_questions(b):
 
     said_supply = term("차액가맹금·필수품목")
     qs.append({
-        "id": "supply", "w": 3, "first": 6, "ask": "본사에서 꼭 사야 하는 물건 값은 견딜 만한가요?",
+        "id": "supply", "w": 3, "first": 6, "short": "본사 물건 값이 부담되나요?", "ask": "본사에서 꼭 사야 하는 물건 값은 견딜 만한가요?",
         "why": f"AI 답 {answers}편 중 이 돈(필수 품목·차액가맹금)을 말한 답은 {said_supply}편입니다.",
         "opts": [opt("ok", "괜찮음"), opt("hard", "부담됨", True), opt("skip", "답하지 않음")],
         "fact": "이 사이트가 쓰는 자료에 없음", "said": "",
@@ -199,7 +199,7 @@ def owner_questions(b):
         "none": "본사에서 꼭 사야 하는 물건은 무엇이고, 본사가 그 물건에서 남기는 돈은 얼마인가요?"})
     qs.sort(key=lambda x: x["first"])
     qs.append({
-        "id": "again", "w": 4, "first": 9, "ask": "다시 고른다면 이 브랜드를 하시겠어요?", "why": "마지막에 묻습니다. 앞의 답을 한 번에 정리해 줍니다.",
+        "id": "again", "w": 4, "first": 9, "short": "다시 골라도 이 브랜드인가요?", "ask": "다시 고른다면 이 브랜드를 하시겠어요?", "why": "마지막에 묻습니다. 앞의 답을 한 번에 정리해 줍니다.",
         "opts": [opt("yes", "다시 하겠음"), opt("hmm", "고민된다고 함"), opt("no", "안 하겠음", True), opt("skip", "답하지 않음")],
         "fact": "자료에 없음", "said": "",
         "back": "답한 점주 {n}명 중 {k}명이 다시 고른다면 이 브랜드를 하지 않겠다고 했습니다. 본사는 점주들이 가장 힘들어하는 일을 무엇으로 알고 있고, 어떻게 돕고 있나요?",
@@ -235,40 +235,7 @@ def case_data(b):
     """통화·결과 화면이 읽는 브랜드 하나의 자료."""
     said = lead_said(b)
     return {
-        "slug": b["slug"], "name": b["name"],
+        "slug": b["slug"], "name": b["name"], "gr": gr_entity(b),
         "said": {"text": said["text"], "from": f"{said['model']}, 측정 주 {said['week']}"} if said else None,
         "facts": number_line(b), "basis": basis(), "request": request_text(b), "q": owner_questions(b),
     }
-
-
-def practice_data():
-    """연습 통화용. 브랜드, 숫자, 점주, 답이 모두 지어낸 것이다. 실제 브랜드 자료를 쓰지 않는다."""
-    fake = {
-        "slug": "practice", "name": "연습분식", "stores": 120, "new": 30, "end": 4, "cancel": 2, "chg": 15, "sales": 240000,
-        "cost": {"join": 5000, "edu": 3000, "deposit": 2000, "etc": 50000, "total": 60000}, "flags": [], "said": [],
-    }
-    d = case_data(fake)
-    first = ["none", "first", "took", "first", "took", "took", "first", "first", "took", "first"]
-    lines = {
-        "own": {"first": "처음부터 제가 했어요. 올해로 4년째예요.", "took": "작년에 다른 분한테 넘겨받았어요."},
-        "refee": {"no": "그런 돈은 없다고 들었어요.", "yes": "네, 교육비를 다시 냈어요.", "skip": "글쎄요, 그건 잘 모르겠네요."},
-        "sales": {"more": "그보다는 좀 더 나와요.", "same": "비슷해요. 여름엔 조금 빠지고요.", "less": "그만큼은 안 나와요. 많이 적어요."},
-        "cost": {"no": "들은 만큼만 들었어요.", "some": "간판 때문에 조금 더 들었어요.", "lot": "전기 공사랑 철거로 꽤 많이 더 들었어요."},
-        "near": {"no": "근처엔 없어요.", "ok": "하나 생겼는데 괜찮아요.", "hit": "길 건너에 생겨서 손님이 줄었어요."},
-        "quit": {"none": "그만둔 집은 잘 몰라요.", "own": "계약 끝나고 쉬신다고 들었어요.", "money": "장사가 안 돼서 접었다고 들었어요."},
-        "supply": {"ok": "이 정도면 괜찮아요.", "hard": "소스값이 자꾸 올라서 부담돼요."},
-        "again": {"yes": "네, 다시 해도 이걸 할 것 같아요.", "hmm": "음, 고민될 것 같은데요.", "no": "아니요, 다시는 안 할래요."},
-    }
-    turn = {"refee": "yes no skip yes yes no no no yes no", "sales": "same less less more less same less less same less", "cost": "no lot some lot some no lot some lot no",
-            "near": "no no hit ok no hit no ok no no", "quit": "none none money none own none none money none none", "supply": "ok hard ok hard ok ok hard ok hard ok", "again": "yes hmm no yes hmm yes no hmm yes yes"}
-    owners = []
-    for i in range(10):
-        ans = {"own": "took" if first[i] == "took" else "first"} | {k: v.split()[i] for k, v in turn.items()}
-        ans = {q["id"]: ans[q["id"]] for q in d["q"] if q["id"] in ans}
-        owners.append({"name": f"연습 점주 {i + 1}", "status": "" if i != 3 else "refused", "answers": ans, "lines": {k: lines[k][v] for k, v in ans.items()}})
-    d.update({"practice": True, "said": {"text": "연습분식은 폐점이 적고 처음 하는 사람도 하기 쉬운 브랜드입니다.", "from": "지어낸 문장"},
-              "basis": "연습용으로 지어낸 숫자", "script": owners})
-    for q in d["q"]:
-        if q["id"] == "supply":
-            q["why"] = "이 돈(필수 품목·차액가맹금)은 AI 답에 잘 나오지 않습니다."
-    return d

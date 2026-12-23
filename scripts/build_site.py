@@ -16,7 +16,7 @@ import site_pages as pages  # noqa: E402
 from site_core import OUT, SITE_URL, SRC, load, sector_slug, tidy_dots, won  # noqa: E402,F401
 from site_pages import note_text  # noqa: E402,F401
 from site_og import og_images  # noqa: E402
-from site_questions import lead_said, low_close, number_line, owner_questions, practice_data, questions_for, request_text  # noqa: E402,F401
+from site_questions import lead_said, low_close, number_line, owner_questions, questions_for, request_text  # noqa: E402,F401
 
 PRIVATE = ["call/", "note/"]  # 이 기기에 저장한 것을 보는 화면이라 sitemap에 넣지 않는다
 

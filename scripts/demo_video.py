@@ -31,7 +31,7 @@ from pathlib import Path
 from urllib.parse import quote
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from capture import ROOT, SITE, Handler  # noqa: E402
+from capture import ROOT, SITE, Handler, fill_ten  # noqa: E402
 
 BRAND = "메가커피"
 VOICE, RATE = "ko-KR-InJoonNeural", "+8%"
@@ -40,11 +40,12 @@ MADE_UP = "화면 속 상호·번호·답은\n시연하려고 지어낸 것입�
 
 # 장면마다 (제목, 왼쪽 아래 작은 글, [(이름, 자막, 읽을 말, 오른쪽 큰 글, 오른쪽 작은 글)])
 SCENES = [
-    ("AI는 뭐라고\n답했나", "", [
+    ("계약 전에\n거는 열 통", "", [
         ("open", "본사는 계약 전에 점주 열 명의 전화번호를 줘야 합니다", "프랜차이즈 본사는 계약 전에, 가까운 점주 열 명의 전화번호를 줘야 합니다.", "10명", "가까운 점주의 전화번호\n(가맹사업법 제7조)"),
+        ("what", "번호 열 개를 받고, 열 통을 걸고, 답을 장부 한 장에 모읍니다", "열 통은, 그 번호를 받아 내고, 열 통을 걸고, 답을 장부 한 장에 모으는 사이트입니다.", "열 통", "번호 열 개, 전화 열 통,\n장부 한 장"),
+        ("loop20", "AI 답 {gr_answers}편 중 {gr_cited}편은 AI 순위를 출처로 달았습니다", "AI 답 {gr_answers}편의 출처를 세어 보니, {gr_cited}편이 AI 순위를 달고 있었습니다. 추천이 바뀌었는지는 알 수 없습니다.", "{gr_cited}편", "AI 순위를 출처로 단 답\nAI 답 {gr_answers}편 중\n(AI {gr_models}종류, 외식 한 분야)"),
         ("ask18", "AI 답 {answers}편 중 “점주에게 물어보라”는 {ask}편", "AI에게 창업하기 좋은 외식 프랜차이즈를 물은 답, {answers}편을 읽었습니다. 점주에게 물어보라는 답은 {ask_ko} 편.", "{ask}편", "“점주에게 물어보라”\nAI 답 {answers}편 중"),
-        ("list1", "본사가 줘야 하는 명단을 말한 답은 {list}편", "본사가 줘야 하는 그 명단을 말한 답은, {list_ko} 편이었습니다.", "{list}편", "본사가 주는 명단을 말함\nAI 답 {answers}편 중"),
-        ("what", "‘열 통’은 그 전화를 걸게 돕습니다", "열 통은, 그 전화를 걸게 돕는 사이트입니다.", "열 통", "계약 전에 거는\n점주 전화 열 통"),
+        ("list1", "그 번호가 적힌 문서를 말한 답은 {list}편", "그 번호가 적힌 문서, 인근 가맹점 현황을 말한 답은 {list_ko} 편이었습니다.", "{list}편", "번호가 적힌 문서를 말함\nAI 답 {answers}편 중"),
     ]),
     ("브랜드 찾기", "", [
         ("search", "상담 갈 브랜드를 찾습니다", "상담 갈 브랜드를 찾습니다. 메가커피를 넣어 보겠습니다.", "", ""),
@@ -54,24 +55,26 @@ SCENES = [
     ]),
     ("명단부터\n달라고 하기", "", [
         ("nolist", "명단이 없으면 본사에 문자부터 보냅니다", "명단이 아직 없다면, 본사에 문자부터 보냅니다.", "", ""),
-        ("sms", "받을 문서와 법 조항을 적은 문자가 준비돼 있습니다", "받을 문서와 법 조항을 적은 문자가 준비돼 있습니다. 복사해서 보내면 됩니다.", "문자 한 통", "정보공개서, 가까운 점주 명단,\n가맹계약서를 달라는 글"),
+        ("sms", "받을 문서와 법 조항을 적은 문자가 준비돼 있습니다", "받을 문서와 법 조항을 적은 문자가 준비돼 있습니다. 그대로 보내면 됩니다.", "문자 한 통", "정보공개서, 가까운 점주 명단,\n가맹계약서를 달라는 글"),
         ("days", "문서 받은 날을 적으면 계약할 수 있는 날이 나옵니다", "문서를 받은 날을 적으면, 계약할 수 있는 가장 이른 날이 나옵니다. 그때까지 하루 한 통씩 겁니다.", "14일", "문서를 받고 나서\n계약할 수 없는 기간"),
     ]),
     ("받은 명단\n붙여 넣기", MADE_UP, [
         ("paste", "받은 명단은 통째로 붙여 넣습니다", "명단을 받으면 통째로 붙여 넣습니다. 상호와 번호를 알아서 나눠 적습니다.", "", ""),
-        ("owners", "상호와 번호는 이 휴대폰에만 남습니다", "상호와 번호는 이 휴대폰에만 남습니다.", "내 폰에만", "주소에도, 복사한 글에도\n번호가 들어가지 않습니다"),
+        ("owners", "상호와 번호는 이 휴대폰에만 남습니다", "언제 받았는지만 누르면 날짜를 셉니다. 상호와 번호는 이 휴대폰에만 남습니다.", "내 폰에만", "주소에도, 복사한 글에도\n번호가 들어가지 않습니다"),
     ]),
     ("한 통\n걸어 보기", MADE_UP, [
         ("hello", "첫마디도 적혀 있습니다", "첫마디도 적혀 있어서, 그대로 읽으면 됩니다.", "", ""),
         ("q1", "질문은 하나씩, 답은 단추로 고릅니다", "질문은 하나씩 크게 나옵니다. 들은 답을 단추로 고릅니다.", "질문 {nq}가지", "이 브랜드의 숫자를 보고\n고른 질문"),
         ("q2", "신고 숫자를 옆에 두고 물어봅니다", "본사가 신고한 숫자를 옆에 두고 물어봅니다.", "질문 {nq}가지", "이 브랜드의 숫자를 보고\n고른 질문"),
         ("rest", "나머지 질문도 같은 방법으로 고릅니다", "나머지 질문도 같은 방법으로 고릅니다. 말하기 어렵다고 하면, 그대로 적으면 됩니다.", "질문 {nq}가지", "이 브랜드의 숫자를 보고\n고른 질문"),
-        ("torn", "한 통이 끝나면 쪽지가 한 장 뜯깁니다", "통화를 마치면, 쪽지가 한 장 뜯깁니다. 이제 아홉 통 남았습니다.", "1 / 10", "열 통 중 한 통"),
+        ("torn", "통화를 마치면 쪽지가 뜯겨 장부에 붙습니다", "통화를 마치면, 쪽지가 뜯겨 장부에 붙습니다. 이제 아홉 통 남았습니다.", "1 / 10", "열 통 중 한 통"),
+        ("again", "다시 열면 다음 점주부터 이어집니다", "며칠 뒤에 다시 열면, 몇 통 남았는지와 다음 점주가 먼저 나옵니다.", "9통", "남은 통화와\n계약할 수 있는 날"),
     ]),
-    ("본사에\n되물을 말", "연습분식과 점주, 답, 숫자는\n모두 지어낸 것입니다", [
-        ("fill", "연습 통화로 열 통을 한꺼번에 채워 봅니다", "이번에는 지어낸 가게로 하는 연습 통화입니다. 열 통을 한꺼번에 채워 보겠습니다.", "연습", "명단이 없어도\n끝까지 해 볼 수 있습니다"),
-        ("backs", "점주 답에서 본사에 되물을 말 세 가지가 나옵니다", "점주들의 답과 신고 숫자를 맞대어, 본사에 되물을 말 세 가지를 뽑아 줍니다.", "3가지", "본사에 되물을 말"),
-        ("copy", "복사해서 상담 자리에 가져갑니다", "복사해서 상담 자리에 가져가세요. 점주 이름과 번호는 빠집니다.", "3가지", "본사에 되물을 말"),
+    ("열 통 장부", "답은 시연하려고 넣은\n연습 답입니다.\n실제 점주 답이 아닙니다", [
+        ("fill", "연습 답으로 열 칸을 채운 장부입니다", "연습 답으로 열 통을 채운 장부입니다. 질문마다 열 칸, 한 칸이 점주 한 명입니다.", "열 칸", "세로로 같은 자리는\n같은 점주"),
+        ("beside", "점주 답 옆에 신고 숫자와 AI의 말이 있습니다", "점주들의 답 바로 아래에, 신고 숫자와 AI가 한 말이 함께 있습니다.", "나란히", "점주 답, 신고 숫자,\nAI의 말"),
+        ("backs", "본사에 되물을 세 가지가 나옵니다", "장부에서, 본사에 되물을 말 세 가지를 뽑아 줍니다.", "3가지", "본사에 되물을 말"),
+        ("copy", "가족에게 보내거나 복사해서 상담에 가져갑니다", "가족에게 보내거나, 복사해서 상담 자리에 가져가세요. 점주 이름과 번호는 빠집니다.", "3가지", "본사에 되물을 말"),
     ]),
     ("어디서 온\n자료인가", "", [
         ("source", "AI 문장마다 GenRank 원문 링크가 있습니다", "AI가 한 말에는 모두, 젠랭크 원문으로 가는 링크가 있습니다.", "GenRank", "AI 답을 모은 곳\ngenrank.com"),
@@ -115,7 +118,7 @@ def native(n):
 
 def snapshot(work):
     """찍는 동안 site/가 다시 만들어져도 흔들리지 않게 사본을 뜬다. 만들어지는 중이면 끝날 때까지 기다린다."""
-    need = ["index.html", "call/index.html", "note/index.html", "about/index.html", f"brand/{BRAND}/index.html", f"assets/b/{BRAND}.json", "assets/b/practice.json", "assets/app.js", "assets/call.js", "assets/style.css"]
+    need = ["index.html", "call/index.html", "note/index.html", "about/index.html", f"brand/{BRAND}/index.html", f"assets/b/{BRAND}.json", "assets/app.js", "assets/call.js", "assets/style.css"]
     look = lambda: sorted((str(p), p.stat().st_mtime_ns) for p in SITE.rglob("*") if p.is_file())
     for _ in range(20):
         try:
@@ -133,14 +136,14 @@ def snapshot(work):
 def facts(site):
     """자막에 쓸 숫자를 자료에서 읽고, 화면에 적힌 값과 같은지 본다."""
     data = json.loads((ROOT / "data" / "brands.json").read_text(encoding="utf-8"))
-    advice = data["facts"]["owner_advice"]
+    advice, gr = data["facts"]["owner_advice"], data["facts"]["genrank_cited"]
     b = next(x for x in data["brands"] if x["slug"] == BRAND)
     asks = json.loads((site / "assets" / "b" / f"{BRAND}.json").read_text(encoding="utf-8"))
     home = (site / "index.html").read_text(encoding="utf-8")
     page = (site / "brand" / BRAND / "index.html").read_text(encoding="utf-8")
     seen = lambda html, key: int(re.search(rf'data-f="{re.escape(key)}">([\d,]+)<', html).group(1).replace(",", ""))
-    v = {"answers": seen(home, "F.answers"), "ask": seen(home, "F.ask"), "list": seen(home, "F.list"), "out": seen(page, "out"), "chg": seen(page, "chg")}
-    want = {"answers": advice["answers"], "ask": advice["ask"], "list": advice["list"], "out": b["end"] + b["cancel"], "chg": b["chg"]}
+    v = {"answers": seen(home, "F.answers"), "ask": seen(home, "F.ask"), "list": seen(home, "F.list"), "out": seen(page, "out"), "chg": seen(page, "chg"), **{f"gr_{k}": seen(home, f"F.gr_{k}") for k in ("answers", "cited", "models")}}
+    want = {"answers": advice["answers"], "ask": advice["ask"], "list": advice["list"], "out": b["end"] + b["cancel"], "chg": b["chg"], "gr_answers": gr["answers"], "gr_cited": gr["cited"], "gr_models": sum(m["cited"] > 0 for m in gr["by_model"])}
     if v != want:
         raise SystemExit(f"화면과 자료의 숫자가 다릅니다. build_site.py를 다시 돌리세요. 화면 {v} / 자료 {want}")
     if "낮은 폐점률(1%대)" not in asks["said"]["text"] or not asks["said"]["from"].startswith("Google AI Overviews"):
@@ -288,17 +291,20 @@ def record(cues, port, work):
             # 1. 첫 화면
             with cue("open"):
                 wait(1)
+            with cue("what"):
+                wait(1.6)
+                bring("#hero-tabs", 90, 1100)
+            with cue("loop20"):
+                bring(".loop", 90, 1000)
             with cue("ask18"):
-                bring(".fact18", 90, 1100)
+                bring(".strip", 260, 1000)
             with cue("list1"):
                 wait(1.2)
-                bring(".versus", 250, 900)
+                bring(".versus", 250, 900) if f.locator(".versus").count() else None
                 wait(1.8)
-            with cue("what"):
-                f.evaluate(SCROLL, [0, 900])
-
             # 2. 브랜드
             with cue("search"):
+                f.evaluate(SCROLL, [0, 700])
                 tap("#f-name")
                 f.locator("#f-name").press_sequentially(BRAND, delay=230)
                 wait(1)
@@ -350,6 +356,8 @@ def record(cues, port, work):
                 tap("#paste-go")
                 f.wait_for_function("document.querySelectorAll('.owners li').length === 10")
             with cue("owners"):
+                if f.locator("#got-today").count():
+                    tap("#got-today")
                 bring(".owners", 150, 900)
                 wait(2.8)
 
@@ -378,14 +386,25 @@ def record(cues, port, work):
                 f.wait_for_selector(".tabs .torn")
                 wait(3.6)
 
-            # 6. 연습으로 열 통
-            with cue("fill"):
-                visit("/call/?b=practice")
-                f.wait_for_selector("#fill")
-                wait(2.4)
-                tap("#fill", 0)
-                f.wait_for_selector(".backs li")
+            with cue("again"):
+                visit("/")
+                f.wait_for_selector("#resume .btn.big")
                 wait(1.4)
+                point("#resume .btn.big")
+                wait(1.2)
+                page.evaluate("document.querySelector('#dot').classList.remove('on')")
+
+            # 6. 연습 답으로 채운 장부
+            with cue("fill"):
+                fill_ten(f, BRAND, BRAND)
+                visit(f"/note/?b={BRAND}&practice=1")
+                f.wait_for_selector(".book")
+                wait(2.2)
+                bring(".bookwrap", 30, 900)
+                wait(1.6)
+            with cue("beside"):
+                bring(f.locator(".book > li").nth(2), 60, 1000)
+                wait(2)
             with cue("backs"):
                 bring(".backs", 30, 900)
                 wait(3)

@@ -11,8 +11,10 @@ import html
 import json
 import re
 import statistics as st
+import sys
 from collections import Counter, defaultdict
 from itertools import combinations
+from datetime import date, timedelta
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -273,12 +275,14 @@ def money_claims(text, names):
 
 
 # ---- 확인 필요 표시 ----
-# ── 화면 맨 앞에 놓을 "AI가 권한 말" 한 문장 고르기
+# ── 화면 맨 앞에 놓을 AI 문장 하나 고르기
 SAY_AS = {"메가커피": ["메가MGC커피", "메가엠지씨커피"]}  # 답 본문의 다른 표기. GenRank가 같은 브랜드로 묶은 것만 적는다
 WHY = re.compile(r"인지도|안정|낮은|낮아|낮고|높은|높아|높고|장점|강점|특징|추천|유명|인기|꾸준|간편|단순|효율|경쟁력|검증|수요|회전율|적합|유리|맛|바삭|담백|푸짐|신선|대표|가성비|선호|매장 수")
 LOW_CLOSE = re.compile(r"(?:낮은|낮고|적은)\s*(?:연간\s*)?(?:폐점률|폐업률)|(?:폐점률|폐업률)(?:이|도|은|는)?\s*(?:매우\s*|비교적\s*)?(?:낮|(?:연간\s*)?0\.0\s*%|\d(?:\.\d)?\s*%\s*(?:대|미만))")
 OWNER = re.compile(r"점주|기존\s*가맹점|운영\s*중인\s*가맹점|비슷한\s*상권의\s*점포")
 OWNER_ASK = re.compile(r"물어보|인터뷰|만나|이야기해|이야기를\s*들어|들어\s*보|들어보|의견을\s*들|귀동냥|연락처를\s*받")
+DAYS14 = re.compile(r"(?<!\d)14\s*일|(?<!\d)2주\s*(?:전|이상|동안|간)|숙려")
+ADVISER = re.compile(r"가맹\s*거래사")
 NEAR_LIST = re.compile(r"인근\s*가맹점\s*현황|(?:가까운|인근)\s*(?:가맹점\s*)?(?:10|열)\s*(?:곳|개)")
 
 
@@ -290,6 +294,51 @@ def sentences(text, count=False):
         for part in re.split(r"(?<=[다요오음됨함임]\.)\s+", clean(line)):
             if part:
                 yield part
+
+
+def under_heads(text):
+    """(문장, 그 문장이 딸린 제목 줄들) 목록. 가까운 제목이 앞이다. 제목은 # 줄과, 더 안쪽에 딸린 줄이 있는 목록 줄이다.
+    "- 메가MGC커피 / 컴포즈커피" 아래에 "  - 폐점률 1%대 유지"가 오는 답에서 이름과 말을 잇는 데 쓴다."""
+    heads = []  # (깊이, 글)
+    for line in text.split("\n"):
+        if not line.strip() or is_search_title(line):
+            continue
+        body = line.lstrip()
+        mark = re.match(r"(#+)\s|[-*•]\s|\d+[.)]\s", body)
+        depth = len(line) - len(body) + (0 if mark else 0.5) if not (mark and mark.group(1)) else len(mark.group(1)) - 10
+        heads = [h for h in heads if h[0] < depth]
+        for t in sentences(line):
+            yield t, [h[1] for h in reversed(heads)]
+        if mark:
+            heads.append((depth, clean(line)))
+
+
+def names_only(head, names):
+    """브랜드 이름만 적은 제목인가. 이름과 괄호 안을 빼고 한글이 여섯 자 넘게 남으면 설명이 섞인 줄이라 쓰지 않는다."""
+    left = re.sub(r"\([^)]*\)|\[[^\]]*\]", "", head)
+    for n in sorted(names, key=len, reverse=True):
+        left = left.replace(n, "")
+    return left != head and len(re.findall(r"[가-힣]", left)) <= 6
+
+
+def low_close_said(text, names, others):
+    """names로 부르는 브랜드를 '폐점률이 낮다'고 소개한 (문장, 제목). 한 문장 안에 이름이 있으면 제목은 빈 값,
+    이름은 바로 위 제목에 있고 말은 그 아래 줄에 있으면 그 제목을 함께 준다. 없으면 None."""
+    has = lambda t, v: any(n in t or bare(n) in bare(t) for n in v)
+    for t in sentences(text):
+        if LOW_CLOSE.search(t) and has(t, names):
+            return t, ""
+    for t, heads in under_heads(text):
+        if not LOW_CLOSE.search(t) or has(t, others):
+            continue
+        head = next((h for h in heads if has(h, names) or has(h, others)), None)
+        if head and has(head, names) and names_only(head, [*names, *others]):
+            return t, head
+    return None
+
+
+def is_genrank(url):
+    return bool(re.match(r"https?://(?:www\.)?genrank\.com(?:/|$)", url or "", re.I))
 
 
 def said_score(text, name_hits, at):
@@ -366,6 +415,23 @@ def make_flags(s, c, hist, sector, same_name):
     return out
 
 
+def problems(weeks, latest_run, per_week, old=None):
+    """받은 답에 빈 곳이 있으면 까닭을 적은 목록을 준다. 하나라도 있으면 자료를 묶지 않아 전 주의 사이트가 그대로 남는다.
+    weeks: 답이 있는 측정 주, latest_run: GenRank가 끝냈다고 알린 가장 최근 주, per_week: 주 → 창업 질문 답 수, old: 지금 있는 brands.json"""
+    if not weeks:
+        return ["받은 답이 하나도 없습니다"]
+    out, day = [], date.fromisoformat(weeks[0])
+    while day.isoformat() < max(weeks[-1], latest_run or ""):
+        day += timedelta(days=7)
+        if day.isoformat() not in weeks:
+            out.append(f"{day} 주의 답이 없습니다")
+    out += [f"{w} 주에 창업 질문의 답이 0편입니다" for w in weeks if not per_week.get(w)]
+    for w in (old or {}).get("facts", {}).get("weeks", []):
+        if per_week.get(w["week"], 0) < w["answers"]:
+            out.append(f"{w['week']} 주의 창업 질문 답이 {w['answers']}편에서 {per_week.get(w['week'], 0)}편으로 줄었습니다")
+    return out
+
+
 def main():
     raw = {y: load(f"stores_{y}.json") for y in YEARS}
     stores = {y: by_name(eatout(raw[y])) for y in YEARS}
@@ -406,6 +472,17 @@ def main():
     n_by_q = Counter(a["q"] for a in answers)
     startup = [a for a in answers if a["q"] == STARTUP_Q]
     n_ans = len(startup)
+    runs = [r["week_start"] for r in json.loads((GR / "runs.json").read_text(encoding="utf-8"))["runs"] if r["status"] == "completed" and r["scope"] == "national"]
+    was = ROOT / "data" / "brands.json"
+    wrong = problems(weeks, max(runs, default=""), Counter(a["week"] for a in startup), json.loads(was.read_text(encoding="utf-8")) if was.exists() else None)
+    if not any(q["slug"] == STARTUP_Q for q in questions):
+        wrong.append(f"질문 목록에 창업 질문({STARTUP_Q})이 없습니다")
+    if wrong:
+        sys.exit("자료를 묶지 않고 멈춥니다. data/brands.json은 그대로입니다.\n- " + "\n- ".join(wrong))
+    ranking = json.loads((GR / "rankings.json").read_text(encoding="utf-8"))
+    if ranking["week_start"] != weeks[-1]:
+        sys.exit(f"순위의 주({ranking['week_start']})와 답의 주({weeks[-1]})가 다릅니다. fetch_genrank.py를 다시 실행하세요.")
+    rank_of = {r["slug"]: r["rank"] for r in ranking["rankings"]}
 
     # ---- 엔티티를 브랜드로 묶기 ----
     ent, found = {}, {}  # key → 누적, GenRank 이름 → 공정위 행
@@ -517,7 +594,7 @@ def main():
         off = [a for a in mine if any(OFFICIAL.get(ci["domain"]) == s["brandNm"] for ci in a["cites"])]
         p = pools[sec]
         brands.append({
-            **base, "ftc_name": s["brandNm"], "corp": s["corpNm"], "sector": sec, "q": dict(q),
+            **base, "rank": min((rank_of[x] for x in [base["slug"], *(o["slug"] for o in others)] if x in rank_of), default=None), "ftc_name": s["brandNm"], "corp": s["corpNm"], "sector": sec, "q": dict(q),
             "first_week": min(a["week"] for a in mine), "last_week": max(a["week"] for a in mine),
             "stores": s["frcsCnt"], "new": s["newFrcsRgsCnt"], "end": s["ctrtEndCnt"], "cancel": s["ctrtCncltnCnt"],
             "chg": s["nmChgCnt"], "sales": s["avrgSlsAmt"], "sales_area": s["arUnitAvrgSlsAmt"],
@@ -565,7 +642,7 @@ def main():
         "rec10": len(rec10), "all10": len(all10),
         "all_chg_median": median(rates(r)["chg"] for r in all10),
         "all_out_median": median(rates(r)["out"] for r in all10),
-        # 극단값(등록 오류로 보이는 값)을 피하려고 AI가 5편 이상 권한 브랜드 안에서만 최소·최대를 고른다.
+        # 극단값(등록 오류로 보이는 값)을 피하려고 5편 이상의 답에 나온 브랜드 안에서만 최소·최대를 고른다.
         "rec_cost_min": min((b for b in rec if b["startup"] >= 5 and b["cost"] and b["cost"]["total"] > 0), key=lambda b: b["cost"]["total"])["name"],
         "rec_cost_max": max((b for b in rec if b["startup"] >= 5 and b["cost"]), key=lambda b: b["cost"]["total"])["name"],
         "terms": [{"label": lab, "count": sum(1 for t in texts if re.search(pat, t))} for lab, pat in TERMS],
@@ -737,16 +814,17 @@ def main():
         "active": [{"model": m, "first_week": min(a["week"] for a in answers if a["model"] == m), "last_week": max(a["week"] for a in answers if a["model"] == m)} for m in sorted({a["model"] for a in answers})],
     }
 
-    # (9-2) "폐점률이 낮다"고 말하며 권한 브랜드와, 점주에게 물어보라고 한 답
+    # (9-2) "폐점률이 낮다"고 말한 브랜드와, 점주에게 물어보라고 한 답
     low = []
     for b in rec:
         names = [b["name"]] + [x["name"] for x in b["aliases"]] + SAY_AS.get(b["name"], [])
         for a in startup:
             if not any(b["name"] == label_of.get(k) for k in a["keys"]):
                 continue
-            hit = next((t for t in sentences(a["text"]) if LOW_CLOSE.search(t) and any(n in t or bare(n) in bare(t) for n in names)), None)
+            others = [n for n in a["names"] if n not in names] + [x for k, v in SAY_AS.items() if k != b["name"] for x in v]
+            hit = low_close_said(a["text"], names, others)
             if hit:
-                low.append({"name": b["name"], "slug": b["slug"], "model": a["model"], "week": a["week"], "text": hit})
+                low.append({"name": b["name"], "slug": b["slug"], "model": a["model"], "week": a["week"], "text": hit[0], "head": hit[1]})
     facts["low_close_claims"] = low
     ask, near = [], []
     for a in startup:
@@ -756,8 +834,22 @@ def main():
         t = next((t for t in sentences(a["text"], True) if NEAR_LIST.search(t)), None)
         if t:
             near.append({"model": a["model"], "week": a["week"], "text": t})
-    facts["owner_advice"] = {"answers": n_ans, "ask": len(ask), "ask_rows": ask, "list": len(near), "list_rows": near}
-    # 권한 브랜드를 더한 값. 규모가 큰 브랜드의 몫이 크다
+    facts["owner_advice"] = {"answers": n_ans, "ask": len(ask), "ask_rows": ask, "list": len(near), "list_rows": near,
+                             "by_model": [{"model": m, "answers": sum(a["model"] == m for a in startup), "ask": sum(x["model"] == m for x in ask)} for m in m_names]}
+    # (9-3) 답이 단 출처 가운데 GenRank 주소. AI가 AI 답을 모은 순위를 근거로 든 답이다
+    loop = [a for a in answers if any(is_genrank(c["url"]) for c in a["cites"])]
+    facts["genrank_cited"] = {
+        "answers": len(answers), "cited": len(loop),
+        "by_model": [{"model": m, "answers": sum(a["model"] == m for a in answers), "cited": sum(a["model"] == m for a in loop)} for m in sorted({a["model"] for a in answers})],
+        "by_week": [{"week": w, "cited": sum(a["week"] == w for a in loop), "of": sum(a["week"] == w and a["model"] in {x["model"] for x in loop} for a in answers)} for w in weeks],
+        "startup_weeks": sorted({a["week"] for a in loop if a["q"] == STARTUP_Q}),
+        "rows": [{"q": a["q"], "week": a["week"], "model": a["model"], "url": next(c["url"] for c in a["cites"] if is_genrank(c["url"])),
+                  "title": next(c["title"] for c in a["cites"] if is_genrank(c["url"]))} for a in sorted(loop, key=lambda a: (a["week"], a["q"]))],
+    }
+    # (9-4) 창업 답에서 계약 전 14일과 가맹거래사를 말한 답. 검색 결과 제목 줄은 빼고 센다
+    facts["before_contract"] = {k: [{"model": a["model"], "week": a["week"], "text": t} for a in startup if (t := next((t for t in sentences(a["text"], True) if rx.search(t)), None))]
+                                for k, rx in (("days14", DAYS14), ("adviser", ADVISER))}
+    # 답에 나온 브랜드를 더한 값. 규모가 큰 브랜드의 몫이 크다
     facts["turnover"] = {"brands": len(rec), **{k: sum(b[k] for b in rec) for k in ("stores", "new", "end", "cancel", "chg")},
                          "top_chg": [{"name": b["name"], "slug": b["slug"], "chg": b["chg"]} for b in sorted(rec, key=lambda b: -b["chg"])[:5]]}
 
@@ -771,7 +863,7 @@ def main():
 
     out = {
         "weeks": weeks, "latest_week": max(weeks), "ftc_year": "2025", "ftc_basis": "2024년 말",
-        "models": sorted(set(models.values())),
+        "models": sorted(set(models.values())), "ranking": {"week": ranking["week_start"], "listed": len(ranking["rankings"]), "total": ranking["total"]},
         "questions": [{"slug": q["slug"], "text": q["text"], "answers": n_by_q[q["slug"]],
                        "brands": len({k for a in answers if a["q"] == q["slug"] for k in a["keys"]}),
                        "top": [{"name": label_of.get(k, k[1]), "linked": k[0] == "ftc", "answers": n} for k, n in sorted(Counter(k for a in answers if a["q"] == q["slug"] for k in a["keys"]).items(), key=lambda x: (-x[1], x[0][1]))[:10]]} for q in questions],
