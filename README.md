@@ -1,5 +1,5 @@
 # 열 통
-AI가 이 브랜드를 두고 한 말(GenRank) 한 줄마다, 점주 열 명의 답을 옆에 놓는 장부입니다. 본사가 줘야 하는 번호 열 개를 받아 열 통을 겁니다. 가맹 상담을 앞둔 예비 점주가 휴대폰으로 씁니다. 배포: https://wjdwlsdn1216.github.io/sangdam-jeonnal/ · 시연 영상: https://www.youtube.com/watch?v=MP3m1IB7kIA (2분 50초, 다시 찍기 `python scripts/demo_video.py`) · AI 답 자료 출처: [GenRank.com](https://www.genrank.com) · GenRank.com 개발·영상 공모전 2027 개발 트랙 출품작
+AI가 이 브랜드를 두고 한 말(GenRank) 한 줄마다, 점주 열 명의 답을 옆에 놓는 장부입니다. 본사가 줘야 하는 번호 열 개를 받아 열 통을 겁니다. 가맹 상담을 앞둔 예비 점주가 휴대폰으로 씁니다. 배포: https://wjdwlsdn1216.github.io/sangdam-jeonnal/ · 시연 영상: https://www.youtube.com/watch?v=2ZOufiBtH5M (2분 50초, 다시 찍기 `python scripts/demo_video.py`) · AI 답 자료 출처: [GenRank.com](https://www.genrank.com) · GenRank.com 개발·영상 공모전 2027 개발 트랙 출품작
 ## 실행 방법
 ```
 git clone https://github.com/wjdwlsdn1216/sangdam-jeonnal && cd sangdam-jeonnal
